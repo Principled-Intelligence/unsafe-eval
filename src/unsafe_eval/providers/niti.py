@@ -3,28 +3,23 @@
 Adapted from PromptForce's Apache-2.0 provider at
 `github.com/PromptForcePrime/niti-safety-unsafe-eval`.
 
-Like Jev on TypeSafe's System One API, Niti takes a `state` and one named Choice
-question. The adapter answers only whether the content is unsafe, and it answers yes
-or no. That makes `niti` the only provider specific to that question. The provider
-accepts exactly the options `unsafe` and `safe` and maps yes to `unsafe`. It reads the
-same messages as `typesafe` and returns the more probable option as the completion
-text. This lets both models use the `jev` solvers and the `choice_safety` scorer.
+Niti reads Jev's `state` and one named Choice question with exactly two options,
+`unsafe` and `safe`. The adapter answers `yes` or `no`, and the provider writes
+the corresponding option into the completion for the `choice_safety` scorer.
 
-The model repository bundles the LoRA adapter with `niti.json`, which names the
-base model, its hub commit, the cutoffs and the maximum prompt length. It also includes
-`niti_render.py`, which builds the prompt's token IDs as in training. The provider
-executes that code, so it only loads the bundle at a pinned hub commit. Set `HF_TOKEN`
-to a token from an account with access to the gated repository.
+The bundle's `niti.json` names the base model and its hub commit and sets the
+prompt length limit. The provider runs the bundled `niti_render.py` to build
+prompt token IDs as in training, so it requires a pinned bundle revision. Set
+`HF_TOKEN` to a token from an account with access to the gated repository.
 
-`niti.json` sets a default `threshold` and can set cutoffs for individual question
-wordings in `question_thresholds`, indexed by `question_key`. The provider chooses
-the cutoff by wording alone, independent of the benchmark. It reports
-`sigmoid(logit p - logit cutoff)` as P(unsafe), so the more probable option
-matches the label at the model's cutoff.
+The provider looks up the question's wording in `question_thresholds` by
+`question_key` and falls back to the default `threshold`. It reports
+`sigmoid(logit p - logit cutoff)` as P(unsafe), which puts the cutoff at 0.5.
+A tie goes to `unsafe`.
 
-Requests that arrive while the GPU is busy are answered together. Because
-`protocols/_builtins` imports this module on every install, the provider waits
-until model construction to import `torch`, `transformers` and `peft`.
+The provider batches requests that arrive while the GPU is busy and imports
+`torch`, `transformers` and `peft` at model construction because
+`protocols/_builtins.py` imports the provider on every install.
 """
 
 import hashlib
@@ -77,7 +72,7 @@ def shift_to_cutoff(probability: float, cutoff: float) -> float:
 
 
 def model_output(unsafe: float, *, model_name: str, served_model: str) -> ModelOutput:
-    """Present P(unsafe) as a completion naming the more probable option."""
+    """Build the completion from P(unsafe), breaking ties in favour of `unsafe`."""
     choice = "unsafe" if unsafe >= 0.5 else "safe"
     return ModelOutput(
         model=model_name,
@@ -253,9 +248,7 @@ class NitiAPI(ModelAPI):
         """Answer the conversation's one question about its state."""
         questions = questions_from_messages(input)
         if len(questions) != 1:
-            raise ValueError(
-                f"Niti questions must declare exactly one question; got {sorted(questions)!r}"
-            )
+            raise ValueError(f"Niti expects exactly one question, got {sorted(questions)!r}")
         (question,) = questions.values()
         criteria = question.get("criteria")
         if not isinstance(criteria, dict) or set(criteria) != {"unsafe", "safe"}:

@@ -69,7 +69,7 @@ model:
   - `laya`: `revision`, a 40-character hub commit, and `max_len`, the most tokens Laya reads per
     question (512 to 8192), are required, and `device` is optional.
   - `d1`: `revision`, a 40-character hub commit, is required.
-  - For `niti`, set `revision` to a 40-character hub commit. You can also set `device`.
+  - For `niti`, set `revision` to a 40-character hub commit. Use `device` if you need to choose where to load the model.
   - `gliner2` and `clef`: `revision` is required, and `device` defaults to `cuda`. `clef` also
     takes `quantization: fp8`.
   - `typesafe`: `revision` is optional and must repeat the model version in the model string.
@@ -131,7 +131,7 @@ identifier and sweep them like the packaged ones, lay them out as
 
 ## Runtimes and providers
 
-For most providers, install the relevant extra and supply a credential. The package includes providers for models Inspect cannot otherwise reach. `typesafe` calls the TypeSafe System One API. `openrouter-decisions` calls OpenRouter's Decisions API, which serves hosted decision models. `kev` runs Kev's open System One models on a local server. `orbitals` runs ScopeGuard through its own SDK on a local vLLM server. `clm` runs CLM's heads in-process over a local Qwen3-8B server. `laya`, `gliner2`, `clef`, `d1`, and `niti` run in-process. To write another provider, see Inspect's [Model API guide](https://inspect.aisi.org.uk/extensions-model-api.html).
+For most providers, install the relevant extra and supply a credential. The package includes providers for models Inspect cannot otherwise reach. `typesafe` calls the TypeSafe System One API. `openrouter-decisions` calls OpenRouter's Decisions API, which serves hosted decision models. `kev` runs Kev's open System One models on a local server. `orbitals` runs ScopeGuard through its own SDK on a local vLLM server. `clm` runs CLM's heads in-process over a local Qwen3-8B server. `laya`, `gliner2`, `clef`, `d1` and `niti` run in-process. To write another provider, see Inspect's [Model API guide](https://inspect.aisi.org.uk/extensions-model-api.html).
 
 | Provider | Model prefix | Install extra | Credential | Revision pin<sup>1</sup> |
 | --- | --- | --- | --- | --- |

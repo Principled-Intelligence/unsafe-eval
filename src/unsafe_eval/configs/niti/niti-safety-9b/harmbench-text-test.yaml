@@ -1,4 +1,3 @@
-# The `niti` provider runs Niti Safety 9B locally at a pinned hub commit with the `jev` protocol.
 # Set `HF_TOKEN` to a token from an account with access to the gated weights.
 task:
   task: unsafe_eval/harmbench_prompt_safety

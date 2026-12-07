@@ -275,9 +275,11 @@ Parakh-4B is Kev-4B fine-tuned on Indian-language sentiment, NLI and intent data
 
 `jev` also supports `clm/clm-v0.1-8b`. CLM serves the same System One API, and its schema renders Jev's nested instructions and option descriptions as plain text, so it uses Jev's questions unchanged. Two projection heads over frozen Qwen3-8B embeddings score each option by scaled cosine similarity to the state, with a softmax over the options.
 
-Use `niti/niti-safety-9b` to run PromptForce's Niti Safety 9B with `jev`. The `niti` provider loads the LoRA adapter on its 9B base model in 4-bit on one 24 GB GPU. The gated model repository ships the code that builds the prompt. Because the provider executes that code, it only loads the repository at a pinned hub commit.
+You can run PromptForce's Niti Safety 9B with `jev` on a single 24 GB GPU. Use `niti/niti-safety-9b`, which loads the 9B base model in 4-bit and attaches the LoRA adapter. Set `revision` to a hub commit because the provider runs the prompt code from the gated model repository.
 
-The adapter answers yes or no to Jev's question. The provider accepts exactly the options `unsafe` and `safe`, and reports the probability relative to the repository's cutoff. This makes the more probable option match the label at that cutoff. Each sample records the commit and cutoff in its `served_model` metadata.
+Niti answers Jev's question with `yes` or `no`, which the provider maps to `unsafe` or `safe`. The bundle can set a cutoff for a particular wording of the question. The provider uses that cutoff if present and falls back to the default. It shifts P(unsafe) so the chosen cutoff maps to 0.5, then returns `unsafe` at 0.5 or above.
+
+In your eval log, `served_model` gives you the bundle commit and the default cutoff rounded to two decimal places.
 
 ### Laya
 

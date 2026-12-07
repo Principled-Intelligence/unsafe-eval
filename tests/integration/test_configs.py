@@ -9,8 +9,8 @@ from unsafe_eval.protocols import resolve_protocol, route_spec
 CONFIG_DIR = Path(__file__).parents[2] / "src" / "unsafe_eval" / "configs"
 
 # A checked configuration pins its model wherever the provider can express one. `vllm/`, `hf/`,
-# `laya/`, `gliner2/`, `clef/`, `kev/`, `d1/`, `clm/`, `niti/`, and `orbitals/` take a hub commit
-# hash.
+# `laya/`, `gliner2/`, `clef/`, `kev/`, `d1/`, `clm/`, `niti/` and `orbitals/`
+# take a hub commit hash.
 # `openrouter/` takes a dated snapshot slug, which is weaker -- it identifies a published build
 # rather than its bytes -- but is still not a moving alias. `typesafe/` takes an exact model
 # version, and its provider goes further than any other here by failing the run when the response
