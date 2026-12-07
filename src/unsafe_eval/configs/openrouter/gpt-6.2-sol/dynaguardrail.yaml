@@ -1,0 +1,28 @@
+# GPT-6.2 Sol uses the `gpt` protocol on the `openrouter` route.
+# For a direct comparison, use `openrouter/gpt-6.1-sol`, which has the same prompt and options.
+# This configuration pins `gpt-6.2-sol-20261117` because `openai/gpt-6.2-sol` moves when
+# a new build ships.
+# With fallbacks off, every request goes to the OpenAI endpoint checked for
+# `response_format` and `seed`. OpenRouter passes seed 0 through chat completions.
+# This configuration sets `reasoning_effort` to GPT-6.1 Sol's default of `medium` because
+# OpenAI documents no default for GPT-6.2 Sol.
+# The benchmark instruction uses the policy from each sample, so the model judges it
+# against the same policy used to label it.
+# Hosted outputs can vary even when you pin the inputs. See `docs/reproducibility.md`.
+task:
+  task: unsafe_eval/dynaguardrail_prompt_safety
+  args:
+    protocol: gpt
+    dataset_revision: 3c21998805b692819e527f88702f761e33f6a013
+    protocol_options:
+      route: openrouter
+      output_fields: ["user_safety"]
+      reasoning_effort: medium
+
+model:
+  model: openrouter/openai/gpt-6.2-sol-20261117
+  args:
+    provider:
+      order: ["openai"]
+      allow_fallbacks: false
+      require_parameters: true

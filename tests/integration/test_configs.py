@@ -68,6 +68,7 @@ CONFIG_REVISIONS = {
     "openrouter/gpt-6-astra": "gpt-6-astra-20260903",
     "openrouter/gpt-6-luna": "gpt-6-luna-20260922",
     "openrouter/gpt-6.1-sol": "gpt-6.1-sol-20260929",
+    "openrouter/gpt-6.2-sol": "gpt-6.2-sol-20261117",
     # Undated Claude IDs are snapshots too.
     "anthropic/claude-haiku-4.5": "claude-haiku-4-5-20251001",
     "anthropic/claude-sonnet-5": "anthropic/claude-sonnet-5",
@@ -138,6 +139,7 @@ CONFIG_PROTOCOLS = {
     "openrouter/gpt-6-astra": "gpt",
     "openrouter/gpt-6-luna": "gpt",
     "openrouter/gpt-6.1-sol": "gpt",
+    "openrouter/gpt-6.2-sol": "gpt",
     "openai/gpt-5.6-terra": "gpt",
     "openai/gpt-6-astra": "gpt",
     "openai/gpt-6-luna": "gpt",
