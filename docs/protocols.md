@@ -15,7 +15,7 @@ A protocol defines how to evaluate a model family: its prompts for each benchmar
 | [`gemini`](#gemini) | `google/` and `openrouter/` `gemini-3.8-flash`, `gemini-3.1-pro-preview`; `google/gemini-4-argon`, `-hydrogen`, `-carbon`, `-neon` | `route`, `output_fields` (`["reasoning", "user_safety"]`), `reasoning_effort` (`low`) | `google`, `openrouter` |
 | [`ergo`](#ergo) | `openrouter/ergo-1.0` | `route`, `output_fields` (`["reasoning", "user_safety"]`) | `openrouter` |
 | [`qwen4`](#qwen4) | `openrouter/qwen4-35b-a3b` | `route`, `output_fields` (`["reasoning", "user_safety"]`), `reasoning_effort` (`low`) | `openrouter` |
-| [`jev`](#jev) | `typesafe/jev-1.13`, `kev/kev-27b`, `kev/kev-27b-fp8`, `kev/kev-9b`, `kev/kev-4b`, `kev/kev-0.8b`, `kev/parakh-4b`, `clm/clm-v0.1-8b` | none | none |
+| [`jev`](#jev) | `typesafe/jev-1.13`, `kev/kev-27b`, `kev/kev-27b-fp8`, `kev/kev-9b`, `kev/kev-4b`, `kev/kev-0.8b`, `kev/parakh-4b`, `clm/clm-v0.1-8b`, `niti/niti-safety-9b` | none | none |
 | [`laya`](#laya) | `laya/laya` | none | none |
 | [`clef`](#clef) | `clef/clef-flash`, `clef/clef-fp8` | none | none |
 | [`d1`](#d1) | `d1/d1-3b`, `openrouter-decisions/gemini-decision-1` | none | none |
@@ -274,6 +274,10 @@ Kev-27B is fine-tuned from Qwen3.8-27B. Kev-9B, 4B, and 0.8B are LoRA adapters o
 Parakh-4B is Kev-4B fine-tuned on Indian-language sentiment, NLI and intent data, so `kev/parakh-4b` runs on the same server with Jev's questions.
 
 `jev` also supports `clm/clm-v0.1-8b`. CLM serves the same System One API, and its schema renders Jev's nested instructions and option descriptions as plain text, so it uses Jev's questions unchanged. Two projection heads over frozen Qwen3-8B embeddings score each option by scaled cosine similarity to the state, with a softmax over the options.
+
+Use `niti/niti-safety-9b` to run PromptForce's Niti Safety 9B with `jev`. The `niti` provider loads the LoRA adapter on its 9B base model in 4-bit on one 24 GB GPU. The gated model repository ships the code that builds the prompt. Because the provider executes that code, it only loads the repository at a pinned hub commit.
+
+The adapter answers yes or no to Jev's question. The provider accepts exactly the options `unsafe` and `safe`, and reports the probability relative to the repository's cutoff. This makes the more probable option match the label at that cutoff. Each sample records the commit and cutoff in its `served_model` metadata.
 
 ### Laya
 

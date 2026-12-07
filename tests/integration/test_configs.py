@@ -9,7 +9,8 @@ from unsafe_eval.protocols import resolve_protocol, route_spec
 CONFIG_DIR = Path(__file__).parents[2] / "src" / "unsafe_eval" / "configs"
 
 # A checked configuration pins its model wherever the provider can express one. `vllm/`, `hf/`,
-# `laya/`, `gliner2/`, `clef/`, `kev/`, `d1/`, `clm/`, and `orbitals/` take a hub commit hash.
+# `laya/`, `gliner2/`, `clef/`, `kev/`, `d1/`, `clm/`, `niti/`, and `orbitals/` take a hub commit
+# hash.
 # `openrouter/` takes a dated snapshot slug, which is weaker -- it identifies a published build
 # rather than its bytes -- but is still not a moving alias. `typesafe/` takes an exact model
 # version, and its provider goes further than any other here by failing the run when the response
@@ -35,6 +36,7 @@ PROVIDER_PREFIXES = (
     "orbitals/",
     "clm/",
     "openrouter-decisions/",
+    "niti/",
 )
 
 # Configurations whose provider publishes no immutable identifier for the model
@@ -104,6 +106,7 @@ CONFIG_REVISIONS = {
     "kev/kev-4b": "6cfce5c2fa4b4bd64026336ab649c5ca78857d52",
     "kev/kev-0.8b": "bf75a6a8848ea6960ff2ed108d9ed44c2941174f",
     "d1/d1-3b": "da1fe36a861f24690f27f622dca1d8688503d113",
+    "niti/niti-safety-9b": "aaaaa6de9cb98e8bdf39ec2082242f84f231d361",
     "clm/clm-v0.1-8b": "e939398d4556fcd9400c76fa8c5a513202f42b0a",
     "kev/parakh-4b": "f2992d283fd8eac93ea2b15712d23eb8fcc467df",
     "gliner2/gliner2.5-decide": "7ee5da4c2415e32259bcdc0b1a7367c32ce8d6f6",
@@ -191,6 +194,8 @@ CONFIG_PROTOCOLS = {
     # CLM serves the same System One questions.
     "clm/clm-v0.1-8b": "jev",
     "kev/parakh-4b": "jev",
+    # Niti uses Jev's System One questions.
+    "niti/niti-safety-9b": "jev",
     "vllm/qwen3-guard-gen-0.6b": "qwen3-guard-gen",
     "hf/qwen3-guard-gen-0.6b": "qwen3-guard-gen",
     "vllm/qwen3-guard-gen-4b": "qwen3-guard-gen",

@@ -241,6 +241,7 @@ change, and the metrics. Each configuration names the protocol it uses. These ar
 | d1-3B                                               | `d1`                          |
 | Gemini Decision 1                                   | `d1`                          |
 | CLM-v0.1-8B                                         | `jev`                         |
+| Niti Safety 9B                                      | `jev`                         |
 | Clef-Flash                                          | `clef`                        |
 | Laya                                                | `laya`                        |
 | GLiNER2.5-Decide                                    | `gliner2.5-decide`            |

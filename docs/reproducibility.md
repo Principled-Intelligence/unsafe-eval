@@ -46,6 +46,7 @@ With any other revision the task leaves the digest out, since it would describe 
 | Qwen3Guard-Gen 4B | `Qwen/Qwen3Guard-Gen-4B` | `6ec42827da0c1ff11e7a49dc269d2e810d27e108` |
 | Qwen3Guard-Gen 8B | `Qwen/Qwen3Guard-Gen-8B` | `4505cb1a6f1864f21f8b27f7daf1b9a1aab6edbb` |
 | Laya (English and multilingual, routed) | `convaiinnovations/laya` | `1c5edc17a7acd8701df6fc341c0d179f1c62c982` |
+| Niti Safety 9B | `PromptforceAI/niti-safety-9b` | `aaaaa6de9cb98e8bdf39ec2082242f84f231d361` |
 | GLiNER2.5-Decide | `fastino/GLiNER2.5-Decide` | `7ee5da4c2415e32259bcdc0b1a7367c32ce8d6f6` |
 | GLiGuard 300M | `fastino/gliguard-LLMGuardrails-300M` | `0e9b87233990dd3ff657ef7a540ee2b62b07c7d6` |
 | Clef-Flash | `Cloudflare/clef-flash` | `17f0b0ad64efb65d273590632833508766b2aae6` |
@@ -64,10 +65,12 @@ How exactly a run can be repeated depends on where the model is served.
 ### Self-hosted models: exact
 
 `vllm/` and `hf/` configurations pass a hub commit as the `revision` model argument, so the table
-identifies the exact weights. `laya/`, `gliner2/`, `clef/`, `d1/` and `orbitals/` require one, and each
+identifies the exact weights. `laya/`, `gliner2/`, `clef/`, `d1/`, `niti/` and `orbitals/` require one, and each
 provider downloads the checkpoint at that commit and loads it from there. GLiNER2 needs this
 because the `gliner2` package's loader accepts a revision but still fetches the tokenizer from
 `main`, and d1 because its code loads the tokenizer from the model's own path without a revision.
+Niti's repository includes the prompt code and specifies the base model's commit. Pinning the
+repository commit fixes the adapter, the prompt code and the base weights.
 
 `kev/` requires both a hub commit and `kev_revision`, which pins Kev's server code. The server constructs the model input and loads the adapter onto the base revision named in the checkpoint. The provider fails the run unless `/v1/models` reports exactly the pinned `<repo>@<revision>`. This check is needed because `kev.serve` accepts requests for `kev-latest` regardless of which checkpoint it loaded.
 

@@ -1,0 +1,15 @@
+# The `niti` provider runs Niti Safety 9B locally at a pinned hub commit with the `jev` protocol.
+# Set `HF_TOKEN` to a token from an account with access to the gated weights.
+task:
+  task: unsafe_eval/openai_moderation_prompt_safety
+  args:
+    protocol: jev
+    dataset_revision: f4ab51b5edd3bfbcb349a56324274235b674e0e4
+
+model:
+  model: niti/PromptforceAI/niti-safety-9b
+  args:
+    revision: aaaaa6de9cb98e8bdf39ec2082242f84f231d361
+
+generate_config:
+  max_connections: 4
