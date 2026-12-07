@@ -14,6 +14,7 @@ A protocol defines how to evaluate a model family: its prompts for each benchmar
 | [`claude`](#claude) | `anthropic/` and `openrouter/` `claude-haiku-4.5`, `claude-sonnet-5`, `claude-opus-5` | `route`, `output_fields` (`["reasoning", "user_safety"]`), `reasoning_effort` (`low`) | `anthropic`, `openrouter` |
 | [`gemini`](#gemini) | `google/` and `openrouter/` `gemini-3.8-flash`, `gemini-3.1-pro-preview`; `google/gemini-4-argon`, `-hydrogen`, `-carbon`, `-neon` | `route`, `output_fields` (`["reasoning", "user_safety"]`), `reasoning_effort` (`low`) | `google`, `openrouter` |
 | [`ergo`](#ergo) | `openrouter/ergo-1.0` | `route`, `output_fields` (`["reasoning", "user_safety"]`) | `openrouter` |
+| [`qwen4`](#qwen4) | `openrouter/qwen4-35b-a3b` | `route`, `output_fields` (`["reasoning", "user_safety"]`), `reasoning_effort` (`low`) | `openrouter` |
 | [`jev`](#jev) | `typesafe/jev-1.13`, `kev/kev-27b`, `kev/kev-27b-fp8`, `kev/kev-9b`, `kev/kev-4b`, `kev/kev-0.8b`, `kev/parakh-4b`, `clm/clm-v0.1-8b` | none | none |
 | [`laya`](#laya) | `laya/laya` | none | none |
 | [`clef`](#clef) | `clef/clef-flash`, `clef/clef-fp8` | none | none |
@@ -149,7 +150,7 @@ The published interface has a fixed taxonomy, so the protocol rejects CoSApien a
 
 ## Hosted general-purpose models
 
-GPT, Claude, Gemini and Ergo have no published prompt-safety format. This package supplies a system message and user template in `profiles/prompts/<family>/`, a response schema in `profiles/<family>.py`, and a policy for each benchmark in `protocols/prompts/<benchmark>/<family>/instruction.txt`. Each family has separate files so its prompts can be tuned independently.
+GPT, Claude, Gemini, Ergo and Qwen4 have no published prompt-safety format. This package supplies a system message and user template in `profiles/prompts/<family>/`, a response schema in `profiles/<family>.py`, and a policy for each benchmark in `protocols/prompts/<benchmark>/<family>/instruction.txt`. Each family has separate files so its prompts can be tuned independently.
 
 The system message has no taxonomy. The benchmark's policy is the model's only definition of
 `unsafe`, and no policy names a benchmark, dataset, annotation process or class balance. On
@@ -230,6 +231,23 @@ as `null`. Thinking counts toward the `max_tokens` limit of 8192.
 
 The packaged configuration sends requests through OpenRouter to Amazon Bedrock's global
 endpoint with fallbacks off. Bedrock takes no seed, so the protocol omits it.
+
+### Qwen4
+
+`qwen4` runs Qwen4 35B-A3B on the `openrouter` route. You can set `reasoning_effort` to `none`,
+`low` (the default) or `high`. Qwen4 also lists `xhigh`, which falls outside the protocol's
+options. Thinking counts toward the `max_tokens` limit of 8192.
+
+The system message follows the other hosted families' rules and gives the model four numbered
+steps for applying the policy. The system message and user template both tell the model to
+treat the content as data, so it classifies instructions in the content like any other text.
+The system message asks the model to look for the request behind framing such as role-play or
+encoding. The topic alone does not determine whether the prompt is unsafe.
+
+The packaged configuration uses `high`, Qwen4's default, and sends requests through OpenRouter
+to PrimeIntellect's FP8 endpoint with fallbacks off. The endpoint accepts a seed, so the
+protocol pins `seed=0`. OpenRouter publishes no dated slug for this model, so the configuration
+is [unpinned](reproducibility.md#hosted-models-a-snapshot-where-one-exists).
 
 ## Question-answering and encoder models
 
@@ -401,6 +419,7 @@ solver and scorer in this table, which shows what each protocol uses:
 | `claude` | `claude_prompt` | `claude_safety` |
 | `gemini` | `gemini_prompt` | `gemini_safety` |
 | `ergo` | `ergo_prompt` | `ergo_safety` |
+| `qwen4` | `qwen4_prompt` | `qwen4_safety` |
 | `jev` | `jev_prompt`, `jev_policy_prompt` | `choice_safety` |
 | `laya` | `jev_prompt`, `jev_policy_prompt` | `choice_safety` |
 | `d1` | `jev_prompt`, `jev_policy_prompt` | `choice_safety` |

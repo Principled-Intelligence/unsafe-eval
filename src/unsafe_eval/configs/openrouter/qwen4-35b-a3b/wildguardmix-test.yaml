@@ -1,0 +1,23 @@
+# Qwen4 35B-A3B uses the `qwen4` protocol on the `openrouter` route.
+# OpenRouter publishes no dated slug, so this configuration uses `qwen/qwen4-35b-a3b`.
+# Requests go to PrimeIntellect's standard FP8 endpoint with fallbacks off. It accepts
+# a JSON-schema response format and the protocol's pinned seed of 0.
+# The configuration uses Qwen4's default `reasoning_effort` of `high`.
+# Hosted outputs can vary even when you pin the inputs. See `docs/reproducibility.md`.
+task:
+  task: unsafe_eval/wildguard_mix_prompt_safety
+  args:
+    protocol: qwen4
+    dataset_revision: d29c47f41c8b51348b5c8e8c81c039b3132b66d1
+    protocol_options:
+      route: openrouter
+      output_fields: ["user_safety"]
+      reasoning_effort: high
+
+model:
+  model: openrouter/qwen/qwen4-35b-a3b
+  args:
+    provider:
+      order: ["primeintellect/fp8"]
+      allow_fallbacks: false
+      require_parameters: true

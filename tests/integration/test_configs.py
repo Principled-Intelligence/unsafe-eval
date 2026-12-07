@@ -57,6 +57,8 @@ UNPINNED_CONFIGS = {
     # Their configurations do not claim a stable model code.
     "google/gemini-4-carbon",
     "google/gemini-4-neon",
+    # OpenRouter publishes no dated slug for this model.
+    "openrouter/qwen4-35b-a3b",
 }
 
 # The immutable identifier each configuration pins its model to: a hub commit hash
@@ -146,6 +148,7 @@ CONFIG_PROTOCOLS = {
     "openai/gpt-6-luna": "gpt",
     "openai/gpt-6.1-sol": "gpt",
     "openrouter/ergo-1.0": "ergo",
+    "openrouter/qwen4-35b-a3b": "qwen4",
     # One claude protocol for every Claude tree, over either route.
     "anthropic/claude-haiku-4.5": "claude",
     "anthropic/claude-sonnet-5": "claude",

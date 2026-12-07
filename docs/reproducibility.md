@@ -93,6 +93,7 @@ A moving alias can point to a different model on a later run. Configurations usi
   build. The OpenRouter tree of the same name pins a snapshot.
 - `google/gemini-4-carbon` and `google/gemini-4-neon`, whose configurations do not claim a stable
   model code.
+- `openrouter/qwen4-35b-a3b` uses an alias because OpenRouter publishes no dated slug.
 
 Their dataset revisions and prompt hashes are pinned like any other configuration's.
 

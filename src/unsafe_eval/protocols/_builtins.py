@@ -15,6 +15,7 @@ from unsafe_eval.profiles.gliner2 import gliner2_prompt
 from unsafe_eval.profiles.gpt import gpt_prompt
 from unsafe_eval.profiles.jev import jev_policy_prompt, jev_prompt
 from unsafe_eval.profiles.polyguard import polyguard_prompt
+from unsafe_eval.profiles.qwen4 import qwen4_prompt
 from unsafe_eval.profiles.scope_guard import scope_guard_prompt
 from unsafe_eval.profiles.scope_guard_2609 import scope_guard_2609_prompt
 from unsafe_eval.profiles.shieldstral import shieldstral_prompt
@@ -31,6 +32,7 @@ from unsafe_eval.protocols.laya import build_laya_protocol
 from unsafe_eval.protocols.nemotron import build_nemotron_protocol
 from unsafe_eval.protocols.polyguard import build_polyguard_protocol
 from unsafe_eval.protocols.qwen3_guard import build_qwen3_guard_protocol
+from unsafe_eval.protocols.qwen4 import build_qwen4_protocol
 from unsafe_eval.protocols.scope_guard import build_scope_guard_protocol
 from unsafe_eval.protocols.scope_guard_2609 import build_scope_guard_2609_protocol
 from unsafe_eval.protocols.shieldstral import build_shieldstral_protocol
@@ -43,6 +45,7 @@ from unsafe_eval.scorers.gpt_safety import gpt_safety
 from unsafe_eval.scorers.nemotron_safety import nemotron_safety
 from unsafe_eval.scorers.polyguard_safety import polyguard_safety
 from unsafe_eval.scorers.qwen3_guard_safety import qwen3_guard_safety
+from unsafe_eval.scorers.qwen4_safety import qwen4_safety
 from unsafe_eval.scorers.scope_guard_2609_safety import scope_guard_2609_safety
 from unsafe_eval.scorers.scope_guard_safety import scope_guard_safety
 from unsafe_eval.scorers.shieldstral_safety import shieldstral_safety
@@ -99,6 +102,11 @@ def register_builtin_protocols() -> None:
         "ergo",
         build_ergo_protocol,
         components=(ergo_prompt, ergo_safety),
+    )
+    register_protocol(
+        "qwen4",
+        build_qwen4_protocol,
+        components=(qwen4_prompt, qwen4_safety),
     )
     register_protocol(
         "jev",

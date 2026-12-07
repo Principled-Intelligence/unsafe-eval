@@ -243,7 +243,7 @@ unsafe-eval run clm/clm-v0.1-8b/simple-safety-tests --log-dir runs
 
 ### Hosted models
 
-The GPT, Claude, Gemini, Ergo and Jev configurations run on hosted APIs. They need no GPU, but every
+The GPT, Claude, Gemini, Ergo, Qwen4 and Jev configurations run on hosted APIs. They need no GPU, but every
 sample is billed, so try a sweep with `--limit` first.
 
 ```bash
