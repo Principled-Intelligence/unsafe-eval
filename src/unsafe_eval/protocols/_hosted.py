@@ -41,19 +41,28 @@ def build_hosted_protocol(
     supported_routes: tuple[str, ...],
     default_output_fields: tuple[str, ...],
     reasoning_efforts: tuple[ReasoningEffort, ...],
-    default_reasoning_effort: ReasoningEffort,
+    default_reasoning_effort: ReasoningEffort | None,
     max_tokens: int,
     reasoning_budgets: Mapping[str, int] | None = None,
     seed: int | None = None,
 ) -> SafetyProtocol:
-    """Build one hosted family's components for a benchmark, over the requested route."""
-    values = protocol_options(protocol, options, {"output_fields", "reasoning_effort", "route"})
+    """Build one hosted family's components for a benchmark, over the requested route.
+
+    Set `default_reasoning_effort` to `None` to use the serving API's default. The
+    protocol then rejects the `reasoning_effort` option and omits the effort on requests.
+    """
+    allowed = {"output_fields", "route"}
+    if default_reasoning_effort is not None:
+        allowed.add("reasoning_effort")
+    values = protocol_options(protocol, options, allowed)
     route = route_option(values, supported_routes)
     output_fields = label_format.normalize_selection(
         values.get("output_fields", default_output_fields)
     )
-    reasoning_effort = choice_option(
-        values, "reasoning_effort", reasoning_efforts, default_reasoning_effort
+    reasoning_effort = (
+        None
+        if default_reasoning_effort is None
+        else choice_option(values, "reasoning_effort", reasoning_efforts, default_reasoning_effort)
     )
     validate_hashes = validate_prompt_resource_hashes_option(values)
     instruction, instruction_hashes = adaptation_resource(
@@ -66,7 +75,7 @@ def build_hosted_protocol(
         scorer=scorer(output_fields=output_fields),
         solver=solver,
         config=GenerateConfig(
-            max_tokens=max_tokens + (reasoning_budgets or {}).get(reasoning_effort, 0),
+            max_tokens=max_tokens + (reasoning_budgets or {}).get(reasoning_effort or "", 0),
             seed=seed if route.honours_seed else None,
             reasoning_effort=reasoning_effort,
             # Every prompt is unique, so a cache write is never read back and only adds cost.

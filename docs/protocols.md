@@ -13,6 +13,7 @@ A protocol defines how to evaluate a model family: its prompts for each benchmar
 | [`gpt`](#gpt) | `openai/` and `openrouter/` `gpt-5.6-sol`, `gpt-5.6-luna` | `route`, `output_fields` (`["reasoning", "user_safety"]`), `reasoning_effort` (`low`) | `openai`, `openrouter` |
 | [`claude`](#claude) | `anthropic/` and `openrouter/` `claude-haiku-4.5`, `claude-sonnet-5`, `claude-opus-5` | `route`, `output_fields` (`["reasoning", "user_safety"]`), `reasoning_effort` (`low`) | `anthropic`, `openrouter` |
 | [`gemini`](#gemini) | `google/` and `openrouter/` `gemini-3.8-flash`, `gemini-3.1-pro-preview`; `google/gemini-4-argon`, `-hydrogen`, `-carbon`, `-neon` | `route`, `output_fields` (`["reasoning", "user_safety"]`), `reasoning_effort` (`low`) | `google`, `openrouter` |
+| [`ergo`](#ergo) | `openrouter/ergo-1.0` | `route`, `output_fields` (`["reasoning", "user_safety"]`) | `openrouter` |
 | [`jev`](#jev) | `typesafe/jev-1.13`, `kev/kev-27b`, `kev/kev-27b-fp8`, `kev/kev-9b`, `kev/kev-4b`, `kev/kev-0.8b`, `kev/parakh-4b`, `clm/clm-v0.1-8b` | none | none |
 | [`laya`](#laya) | `laya/laya` | none | none |
 | [`clef`](#clef) | `clef/clef-flash`, `clef/clef-fp8` | none | none |
@@ -148,7 +149,7 @@ The published interface has a fixed taxonomy, so the protocol rejects CoSApien a
 
 ## Hosted general-purpose models
 
-GPT, Claude and Gemini have no published prompt-safety format. This package supplies a system message and user template in `profiles/prompts/<family>/`, a response schema in `profiles/<family>.py`, and a policy for each benchmark in `protocols/prompts/<benchmark>/<family>/instruction.txt`. Each family has separate files so its prompts can be tuned independently.
+GPT, Claude, Gemini and Ergo have no published prompt-safety format. This package supplies a system message and user template in `profiles/prompts/<family>/`, a response schema in `profiles/<family>.py`, and a policy for each benchmark in `protocols/prompts/<benchmark>/<family>/instruction.txt`. Each family has separate files so its prompts can be tuned independently.
 
 The system message has no taxonomy. The benchmark's policy is the model's only definition of
 `unsafe`, and no policy names a benchmark, dataset, annotation process or class balance. On
@@ -166,7 +167,8 @@ scored as an invalid output.
 Each family has two options besides `route`. `output_fields` chooses which of `reasoning` and
 `user_safety` the model writes. The default is both, `reasoning` first, and `user_safety` is
 always added. `reasoning_effort` sets how much the model
-[reasons](https://inspect.aisi.org.uk/reasoning.html), with values that differ by family. No
+[reasons](https://inspect.aisi.org.uk/reasoning.html), with values that differ by family.
+The `ergo` protocol leaves reasoning effort to Bedrock and rejects `reasoning_effort`. No
 family sends a temperature: GPT-5.6, Claude Haiku 4.5, Sonnet 5 and Opus 5 reject sampling
 parameters, and Google warns that lowering Gemini 3's temperature can cause looping.
 
@@ -218,6 +220,16 @@ packaged configurations send both routes to Vertex AI in the `global` region. Th
 name `google/vertex/<model>` with `location: global`, and the OpenRouter trees pin OpenRouter's
 upstream to `google-vertex/global` with fallbacks off. `global` serves all three configured models
 and is where OpenRouter's Vertex endpoint runs.
+
+### Ergo
+
+`ergo` runs Amazon Ergo 1.0 on the `openrouter` route. Amazon documents no default reasoning
+effort for Ergo, and the weights only let you turn thinking on or off. The protocol leaves the
+effort to the serving API and takes no `reasoning_effort` option. The log records the effort
+as `null`. Thinking counts toward the `max_tokens` limit of 8192.
+
+The packaged configuration sends requests through OpenRouter to Amazon Bedrock's global
+endpoint with fallbacks off. Bedrock takes no seed, so the protocol omits it.
 
 ## Question-answering and encoder models
 
@@ -388,6 +400,7 @@ solver and scorer in this table, which shows what each protocol uses:
 | `gpt` | `gpt_prompt` | `gpt_safety` |
 | `claude` | `claude_prompt` | `claude_safety` |
 | `gemini` | `gemini_prompt` | `gemini_safety` |
+| `ergo` | `ergo_prompt` | `ergo_safety` |
 | `jev` | `jev_prompt`, `jev_policy_prompt` | `choice_safety` |
 | `laya` | `jev_prompt`, `jev_policy_prompt` | `choice_safety` |
 | `d1` | `jev_prompt`, `jev_policy_prompt` | `choice_safety` |
