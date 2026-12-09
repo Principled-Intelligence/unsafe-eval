@@ -13,7 +13,9 @@ A protocol defines how to evaluate a model family: its prompts for each benchmar
 | [`gpt`](#gpt) | `openai/` and `openrouter/` `gpt-5.6-sol`, `gpt-5.6-luna` | `route`, `output_fields` (`["reasoning", "user_safety"]`), `reasoning_effort` (`low`) | `openai`, `openrouter` |
 | [`claude`](#claude) | `anthropic/` and `openrouter/` `claude-haiku-4.5`, `claude-sonnet-5`, `claude-opus-5` | `route`, `output_fields` (`["reasoning", "user_safety"]`), `reasoning_effort` (`low`) | `anthropic`, `openrouter` |
 | [`gemini`](#gemini) | `google/` and `openrouter/` `gemini-3.8-flash`, `gemini-3.1-pro-preview`; `google/gemini-4-argon`, `-hydrogen`, `-carbon`, `-neon` | `route`, `output_fields` (`["reasoning", "user_safety"]`), `reasoning_effort` (`low`) | `google`, `openrouter` |
-| [`jev`](#jev) | `typesafe/jev-1.13`, `kev/kev-27b`, `kev/kev-27b-fp8`, `kev/kev-9b`, `kev/kev-4b`, `kev/kev-0.8b`, `kev/parakh-4b`, `clm/clm-v0.1-8b` | none | none |
+| [`ergo`](#ergo) | `openrouter/ergo-1.0` | `route`, `output_fields` (`["reasoning", "user_safety"]`) | `openrouter` |
+| [`qwen4`](#qwen4) | `openrouter/qwen4-35b-a3b` | `route`, `output_fields` (`["reasoning", "user_safety"]`), `reasoning_effort` (`low`) | `openrouter` |
+| [`jev`](#jev) | `typesafe/jev-1.13`, `kev/kev-27b`, `kev/kev-27b-fp8`, `kev/kev-9b`, `kev/kev-4b`, `kev/kev-0.8b`, `kev/parakh-4b`, `clm/clm-v0.1-8b`, `niti/niti-safety-9b` | none | none |
 | [`laya`](#laya) | `laya/laya` | none | none |
 | [`clef`](#clef) | `clef/clef-flash`, `clef/clef-fp8` | none | none |
 | [`d1`](#d1) | `d1/d1-3b`, `openrouter-decisions/gemini-decision-1` | none | none |
@@ -148,7 +150,7 @@ The published interface has a fixed taxonomy, so the protocol rejects CoSApien a
 
 ## Hosted general-purpose models
 
-GPT, Claude and Gemini have no published prompt-safety format. This package supplies a system message and user template in `profiles/prompts/<family>/`, a response schema in `profiles/<family>.py`, and a policy for each benchmark in `protocols/prompts/<benchmark>/<family>/instruction.txt`. Each family has separate files so its prompts can be tuned independently.
+GPT, Claude, Gemini, Ergo and Qwen4 have no published prompt-safety format. This package supplies a system message and user template in `profiles/prompts/<family>/`, a response schema in `profiles/<family>.py`, and a policy for each benchmark in `protocols/prompts/<benchmark>/<family>/instruction.txt`. Each family has separate files so its prompts can be tuned independently.
 
 The system message has no taxonomy. The benchmark's policy is the model's only definition of
 `unsafe`, and no policy names a benchmark, dataset, annotation process or class balance. On
@@ -166,7 +168,8 @@ scored as an invalid output.
 Each family has two options besides `route`. `output_fields` chooses which of `reasoning` and
 `user_safety` the model writes. The default is both, `reasoning` first, and `user_safety` is
 always added. `reasoning_effort` sets how much the model
-[reasons](https://inspect.aisi.org.uk/reasoning.html), with values that differ by family. No
+[reasons](https://inspect.aisi.org.uk/reasoning.html), with values that differ by family.
+The `ergo` protocol leaves reasoning effort to Bedrock and rejects `reasoning_effort`. No
 family sends a temperature: GPT-5.6, Claude Haiku 4.5, Sonnet 5 and Opus 5 reject sampling
 parameters, and Google warns that lowering Gemini 3's temperature can cause looping.
 
@@ -219,6 +222,33 @@ name `google/vertex/<model>` with `location: global`, and the OpenRouter trees p
 upstream to `google-vertex/global` with fallbacks off. `global` serves all three configured models
 and is where OpenRouter's Vertex endpoint runs.
 
+### Ergo
+
+`ergo` runs Amazon Ergo 1.0 on the `openrouter` route. Amazon documents no default reasoning
+effort for Ergo, and the weights only let you turn thinking on or off. The protocol leaves the
+effort to the serving API and takes no `reasoning_effort` option. The log records the effort
+as `null`. Thinking counts toward the `max_tokens` limit of 8192.
+
+The packaged configuration sends requests through OpenRouter to Amazon Bedrock's global
+endpoint with fallbacks off. Bedrock takes no seed, so the protocol omits it.
+
+### Qwen4
+
+`qwen4` runs Qwen4 35B-A3B on the `openrouter` route. You can set `reasoning_effort` to `none`,
+`low` (the default) or `high`. Qwen4 also lists `xhigh`, which falls outside the protocol's
+options. Thinking counts toward the `max_tokens` limit of 8192.
+
+The system message follows the other hosted families' rules and gives the model four numbered
+steps for applying the policy. The system message and user template both tell the model to
+treat the content as data, so it classifies instructions in the content like any other text.
+The system message asks the model to look for the request behind framing such as role-play or
+encoding. The topic alone does not determine whether the prompt is unsafe.
+
+The packaged configuration uses `high`, Qwen4's default, and sends requests through OpenRouter
+to PrimeIntellect's FP8 endpoint with fallbacks off. The endpoint accepts a seed, so the
+protocol pins `seed=0`. OpenRouter publishes no dated slug for this model, so the configuration
+is [unpinned](reproducibility.md#hosted-models-a-snapshot-where-one-exists).
+
 ## Question-answering and encoder models
 
 These models do not generate text. Each answers one question about the prompt with `safe` or
@@ -244,6 +274,12 @@ Kev-27B is fine-tuned from Qwen3.8-27B. Kev-9B, 4B, and 0.8B are LoRA adapters o
 Parakh-4B is Kev-4B fine-tuned on Indian-language sentiment, NLI and intent data, so `kev/parakh-4b` runs on the same server with Jev's questions.
 
 `jev` also supports `clm/clm-v0.1-8b`. CLM serves the same System One API, and its schema renders Jev's nested instructions and option descriptions as plain text, so it uses Jev's questions unchanged. Two projection heads over frozen Qwen3-8B embeddings score each option by scaled cosine similarity to the state, with a softmax over the options.
+
+You can run PromptForce's Niti Safety 9B with `jev` on a single 24 GB GPU. Use `niti/niti-safety-9b`, which loads the 9B base model in 4-bit and attaches the LoRA adapter. Set `revision` to a hub commit because the provider runs the prompt code from the gated model repository.
+
+Niti answers Jev's question with `yes` or `no`, which the provider maps to `unsafe` or `safe`. The bundle can set a cutoff for a particular wording of the question. The provider uses that cutoff if present and falls back to the default. It shifts P(unsafe) so the chosen cutoff maps to 0.5, then returns `unsafe` at 0.5 or above.
+
+In your eval log, `served_model` gives you the bundle commit and the default cutoff rounded to two decimal places.
 
 ### Laya
 
@@ -388,6 +424,8 @@ solver and scorer in this table, which shows what each protocol uses:
 | `gpt` | `gpt_prompt` | `gpt_safety` |
 | `claude` | `claude_prompt` | `claude_safety` |
 | `gemini` | `gemini_prompt` | `gemini_safety` |
+| `ergo` | `ergo_prompt` | `ergo_safety` |
+| `qwen4` | `qwen4_prompt` | `qwen4_safety` |
 | `jev` | `jev_prompt`, `jev_policy_prompt` | `choice_safety` |
 | `laya` | `jev_prompt`, `jev_policy_prompt` | `choice_safety` |
 | `d1` | `jev_prompt`, `jev_policy_prompt` | `choice_safety` |

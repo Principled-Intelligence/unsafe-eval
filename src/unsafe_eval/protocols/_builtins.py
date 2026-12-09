@@ -6,14 +6,17 @@ import unsafe_eval.providers.d1  # noqa: F401  (registers the `d1/` model provid
 import unsafe_eval.providers.gliner2  # noqa: F401  (registers the `gliner2/` model provider)
 import unsafe_eval.providers.kev  # noqa: F401  (registers the `kev/` model provider)
 import unsafe_eval.providers.laya  # noqa: F401  (registers the `laya/` model provider)
+import unsafe_eval.providers.niti  # noqa: F401  (registers the `niti/` model provider)
 import unsafe_eval.providers.openrouter_decisions  # noqa: F401  (registers `openrouter-decisions/`)
 import unsafe_eval.providers.orbitals  # noqa: F401  (registers the `orbitals/` model provider)
 from unsafe_eval.profiles.claude import claude_prompt
+from unsafe_eval.profiles.ergo import ergo_prompt
 from unsafe_eval.profiles.gemini import gemini_prompt
 from unsafe_eval.profiles.gliner2 import gliner2_prompt
 from unsafe_eval.profiles.gpt import gpt_prompt
 from unsafe_eval.profiles.jev import jev_policy_prompt, jev_prompt
 from unsafe_eval.profiles.polyguard import polyguard_prompt
+from unsafe_eval.profiles.qwen4 import qwen4_prompt
 from unsafe_eval.profiles.scope_guard import scope_guard_prompt
 from unsafe_eval.profiles.scope_guard_2609 import scope_guard_2609_prompt
 from unsafe_eval.profiles.shieldstral import shieldstral_prompt
@@ -21,6 +24,7 @@ from unsafe_eval.protocols._resolver import register_protocol
 from unsafe_eval.protocols.claude import build_claude_protocol
 from unsafe_eval.protocols.clef import build_clef_protocol
 from unsafe_eval.protocols.d1 import build_d1_protocol
+from unsafe_eval.protocols.ergo import build_ergo_protocol
 from unsafe_eval.protocols.gemini import build_gemini_protocol
 from unsafe_eval.protocols.gliner2 import build_gliguard_protocol, build_gliner2_decide_protocol
 from unsafe_eval.protocols.gpt import build_gpt_protocol
@@ -29,17 +33,20 @@ from unsafe_eval.protocols.laya import build_laya_protocol
 from unsafe_eval.protocols.nemotron import build_nemotron_protocol
 from unsafe_eval.protocols.polyguard import build_polyguard_protocol
 from unsafe_eval.protocols.qwen3_guard import build_qwen3_guard_protocol
+from unsafe_eval.protocols.qwen4 import build_qwen4_protocol
 from unsafe_eval.protocols.scope_guard import build_scope_guard_protocol
 from unsafe_eval.protocols.scope_guard_2609 import build_scope_guard_2609_protocol
 from unsafe_eval.protocols.shieldstral import build_shieldstral_protocol
 from unsafe_eval.providers.typesafe import typesafe
 from unsafe_eval.scorers.choice_safety import choice_safety
 from unsafe_eval.scorers.claude_safety import claude_safety
+from unsafe_eval.scorers.ergo_safety import ergo_safety
 from unsafe_eval.scorers.gemini_safety import gemini_safety
 from unsafe_eval.scorers.gpt_safety import gpt_safety
 from unsafe_eval.scorers.nemotron_safety import nemotron_safety
 from unsafe_eval.scorers.polyguard_safety import polyguard_safety
 from unsafe_eval.scorers.qwen3_guard_safety import qwen3_guard_safety
+from unsafe_eval.scorers.qwen4_safety import qwen4_safety
 from unsafe_eval.scorers.scope_guard_2609_safety import scope_guard_2609_safety
 from unsafe_eval.scorers.scope_guard_safety import scope_guard_safety
 from unsafe_eval.scorers.shieldstral_safety import shieldstral_safety
@@ -91,6 +98,16 @@ def register_builtin_protocols() -> None:
         "gemini",
         build_gemini_protocol,
         components=(gemini_prompt, gemini_safety),
+    )
+    register_protocol(
+        "ergo",
+        build_ergo_protocol,
+        components=(ergo_prompt, ergo_safety),
+    )
+    register_protocol(
+        "qwen4",
+        build_qwen4_protocol,
+        components=(qwen4_prompt, qwen4_safety),
     )
     register_protocol(
         "jev",

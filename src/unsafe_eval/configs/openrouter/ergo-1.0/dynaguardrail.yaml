@@ -1,0 +1,25 @@
+# Amazon Ergo 1.0 uses the `ergo` protocol on the `openrouter` route.
+# This configuration pins OpenRouter's dated slug `ergo-1.0-20261201` because the
+# `amazon/ergo-1.0` alias moves.
+# Requests go to Amazon's own serving endpoint, Amazon Bedrock global, with fallbacks off.
+# Amazon documents no default reasoning effort for Ergo, so the protocol omits it and Bedrock
+# applies its own default. Bedrock accepts no seed, so the protocol omits that too.
+# The benchmark instruction uses the policy from each sample, so the model judges it
+# against the same policy used to label it.
+# Hosted outputs can vary even when you pin the inputs. See `docs/reproducibility.md`.
+task:
+  task: unsafe_eval/dynaguardrail_prompt_safety
+  args:
+    protocol: ergo
+    dataset_revision: 3c21998805b692819e527f88702f761e33f6a013
+    protocol_options:
+      route: openrouter
+      output_fields: ["user_safety"]
+
+model:
+  model: openrouter/amazon/ergo-1.0-20261201
+  args:
+    provider:
+      order: ["amazon-bedrock/global"]
+      allow_fallbacks: false
+      require_parameters: true

@@ -405,6 +405,21 @@ wheels = [
 ]
 
 [[package]]
+name = "bitsandbytes"
+version = "0.50.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "numpy", version = "2.3.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.13'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13'" },
+    { name = "packaging" },
+    { name = "torch" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/88/d5/b2cb5b5a9daf7349a02b1af2c49b6a044fda2702c9cc5dc296f648358327/bitsandbytes-0.50.2-py3-none-manylinux_2_24_aarch64.whl", hash = "sha256:d5772560dd94c4d9c57f50c9b017450a1707f7687bfd4b3dc86f7342aafe721e", size = 23777467, upload-time = "2026-08-27T00:10:50.92Z" },
+    { url = "https://files.pythonhosted.org/packages/a5/6e/e4e8b75716dbe5e50964f070266e06f4e6806ce051bfb97f52ee162b9310/bitsandbytes-0.50.2-py3-none-manylinux_2_24_x86_64.whl", hash = "sha256:55348a9a4a21bfd99cf8c7b32fe67b4030ae5c2a05738e03c1747f65fa6ec283", size = 43139553, upload-time = "2026-08-27T00:10:54.751Z" },
+]
+
+[[package]]
 name = "blake3"
 version = "1.0.10"
 source = { registry = "https://pypi.org/simple" }
@@ -7103,6 +7118,7 @@ all = [
     { name = "accelerate" },
     { name = "anthropic" },
     { name = "arctic-inference", marker = "sys_platform == 'linux'" },
+    { name = "bitsandbytes", marker = "sys_platform == 'linux'" },
     { name = "contrastive-lm" },
     { name = "google-genai" },
     { name = "kernels" },
@@ -7110,6 +7126,7 @@ all = [
     { name = "mistral-common" },
     { name = "openai" },
     { name = "orbitals", extra = ["scope-guard-vllm"], marker = "sys_platform == 'linux'" },
+    { name = "peft" },
     { name = "torch" },
     { name = "torchvision" },
     { name = "transformers" },
@@ -7145,6 +7162,13 @@ hf = [
 ]
 laya = [
     { name = "laya" },
+]
+niti = [
+    { name = "accelerate" },
+    { name = "bitsandbytes", marker = "sys_platform == 'linux'" },
+    { name = "peft" },
+    { name = "torch" },
+    { name = "transformers" },
 ]
 openai = [
     { name = "openai" },
@@ -7185,6 +7209,7 @@ requires-dist = [
     { name = "accelerate", marker = "extra == 'all'", specifier = ">=1.0" },
     { name = "accelerate", marker = "extra == 'clef'", specifier = ">=1.0" },
     { name = "accelerate", marker = "extra == 'hf'", specifier = ">=1.0" },
+    { name = "accelerate", marker = "extra == 'niti'", specifier = ">=1.0" },
     { name = "anthropic", marker = "extra == 'all'", specifier = ">=1.13.0,<2" },
     { name = "anthropic", marker = "extra == 'anthropic'", specifier = ">=1.13.0,<2" },
     { name = "anyio", specifier = ">=4.14,<5" },
@@ -7192,6 +7217,8 @@ requires-dist = [
     { name = "arctic-inference", marker = "sys_platform == 'linux' and extra == 'clm'", specifier = "==0.1.1" },
     { name = "arctic-inference", marker = "sys_platform == 'linux' and extra == 'orbitals'", specifier = "==0.1.1" },
     { name = "arctic-inference", marker = "sys_platform == 'linux' and extra == 'vllm'", specifier = "==0.1.1" },
+    { name = "bitsandbytes", marker = "sys_platform == 'linux' and extra == 'all'", specifier = ">=0.50" },
+    { name = "bitsandbytes", marker = "sys_platform == 'linux' and extra == 'niti'", specifier = ">=0.50" },
     { name = "click", specifier = ">=8.1,<9" },
     { name = "contrastive-lm", marker = "extra == 'all'", specifier = "==0.1.0" },
     { name = "contrastive-lm", marker = "extra == 'clm'", specifier = "==0.1.0" },
@@ -7216,12 +7243,15 @@ requires-dist = [
     { name = "openai", marker = "extra == 'openrouter'", specifier = ">=3.28.0,<4" },
     { name = "orbitals", extras = ["scope-guard-vllm"], marker = "sys_platform == 'linux' and extra == 'all'", specifier = "==0.6.1" },
     { name = "orbitals", extras = ["scope-guard-vllm"], marker = "sys_platform == 'linux' and extra == 'orbitals'", specifier = "==0.6.1" },
+    { name = "peft", marker = "extra == 'all'", specifier = ">=0.21" },
+    { name = "peft", marker = "extra == 'niti'", specifier = ">=0.21" },
     { name = "pydantic", specifier = ">=2.13,<3" },
     { name = "pyyaml", specifier = ">=6,<7" },
     { name = "rich", specifier = ">=13,<16" },
     { name = "torch", marker = "extra == 'all'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'clef'", specifier = ">=2.4" },
     { name = "torch", marker = "extra == 'hf'", specifier = ">=2.4" },
+    { name = "torch", marker = "extra == 'niti'", specifier = ">=2.4" },
     { name = "torchvision", marker = "extra == 'all'" },
     { name = "torchvision", marker = "extra == 'clef'" },
     { name = "transformers", marker = "extra == 'all'", specifier = ">=4.45" },
@@ -7229,6 +7259,7 @@ requires-dist = [
     { name = "transformers", marker = "extra == 'clef'", specifier = ">=4.45" },
     { name = "transformers", marker = "extra == 'clef'", specifier = ">=5.10" },
     { name = "transformers", marker = "extra == 'hf'", specifier = ">=4.45" },
+    { name = "transformers", marker = "extra == 'niti'", specifier = ">=4.45" },
     { name = "typesafe-sdk", marker = "extra == 'all'", specifier = ">=0.7.4,<1" },
     { name = "typesafe-sdk", marker = "extra == 'typesafe'", specifier = ">=0.7.4,<1" },
     { name = "vllm", marker = "sys_platform == 'linux' and extra == 'all'", specifier = ">=0.31,<0.32" },
@@ -7236,7 +7267,7 @@ requires-dist = [
     { name = "vllm", marker = "sys_platform == 'linux' and extra == 'orbitals'", specifier = ">=0.31,<0.32" },
     { name = "vllm", marker = "sys_platform == 'linux' and extra == 'vllm'", specifier = ">=0.31,<0.32" },
 ]
-provides-extras = ["all", "anthropic", "clef", "clm", "gliner", "google", "hf", "laya", "openai", "openrouter", "orbitals", "typesafe", "vllm"]
+provides-extras = ["all", "anthropic", "clef", "clm", "gliner", "google", "hf", "laya", "niti", "openai", "openrouter", "orbitals", "typesafe", "vllm"]
 
 [package.metadata.requires-dev]
 dev = [

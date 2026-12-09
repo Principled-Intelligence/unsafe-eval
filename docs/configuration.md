@@ -69,6 +69,7 @@ model:
   - `laya`: `revision`, a 40-character hub commit, and `max_len`, the most tokens Laya reads per
     question (512 to 8192), are required, and `device` is optional.
   - `d1`: `revision`, a 40-character hub commit, is required.
+  - For `niti`, set `revision` to a 40-character hub commit. Use `device` if you need to choose where to load the model.
   - `gliner2` and `clef`: `revision` is required, and `device` defaults to `cuda`. `clef` also
     takes `quantization: fp8`.
   - `typesafe`: `revision` is optional and must repeat the model version in the model string.
@@ -76,7 +77,7 @@ model:
   - `kev`: `revision` pins the checkpoint's hub commit, and `kev_revision` pins Kev's server code. Both are required. `quantization: fp8` stores a full-weight checkpoint's linear layers in FP8. The provider starts its own server and rejects `base_url`.
   - `clm`: `revision` pins the heads' hub commit, and `encoder_revision` pins Qwen3-8B, the encoder they score. Both are required.
 
-  `laya`, `gliner2`, `clef`, `kev`, `d1` and `clm` reject any other argument.
+  `laya`, `gliner2`, `clef`, `kev`, `d1`, `niti` and `clm` reject any other argument.
 - `model.base_url` points the provider at an endpoint of your own, as `--model-base-url` does,
   such as a vLLM server you already run.
 - `model.config` holds generation settings for this model. A field also set in
@@ -130,7 +131,7 @@ identifier and sweep them like the packaged ones, lay them out as
 
 ## Runtimes and providers
 
-For most providers, install the relevant extra and supply a credential. The package includes providers for models Inspect cannot otherwise reach. `typesafe` calls the TypeSafe System One API. `openrouter-decisions` calls OpenRouter's Decisions API, which serves hosted decision models. `kev` runs Kev's open System One models on a local server. `orbitals` runs ScopeGuard through its own SDK on a local vLLM server. `clm` runs CLM's heads in-process over a local Qwen3-8B server. `laya`, `gliner2`, `clef`, and `d1` run in-process. To write another provider, see Inspect's [Model API guide](https://inspect.aisi.org.uk/extensions-model-api.html).
+For most providers, install the relevant extra and supply a credential. The package includes providers for models Inspect cannot otherwise reach. `typesafe` calls the TypeSafe System One API. `openrouter-decisions` calls OpenRouter's Decisions API, which serves hosted decision models. `kev` runs Kev's open System One models on a local server. `orbitals` runs ScopeGuard through its own SDK on a local vLLM server. `clm` runs CLM's heads in-process over a local Qwen3-8B server. `laya`, `gliner2`, `clef`, `d1` and `niti` run in-process. To write another provider, see Inspect's [Model API guide](https://inspect.aisi.org.uk/extensions-model-api.html).
 
 | Provider | Model prefix | Install extra | Credential | Revision pin<sup>1</sup> |
 | --- | --- | --- | --- | --- |
@@ -146,6 +147,7 @@ For most providers, install the relevant extra and supply a credential. The pack
 | GLiNER2 | `gliner2/<hub-repo>` | `gliner` | None | Yes, required |
 | Clef | `clef/<hub-repo>` | `clef` | None | Yes, required |
 | d1 | `d1/<hub-repo>` | `hf` | None | Yes, required |
+| Niti | `niti/<hub-repo>` | `niti` | `HF_TOKEN` (gated repository) | Yes, required |
 | Kev | `kev/<hub-repo>` | `typesafe`, and `uv` on `PATH` | None | Yes, required, with Kev's code commit |
 | Orbitals | `orbitals/<hub-repo>` | `orbitals` | None | Yes, required |
 | CLM | `clm/<hub-repo>` | `clm` | None | Yes, required, with the encoder's commit |
@@ -173,6 +175,9 @@ pip install "unsafe-eval[laya]"
 
 # Local Clef
 pip install "unsafe-eval[clef]"
+
+# Local Niti
+pip install "unsafe-eval[niti]"
 
 # Local Kev, which also needs uv
 pip install "unsafe-eval[typesafe]"
@@ -243,7 +248,7 @@ unsafe-eval run clm/clm-v0.1-8b/simple-safety-tests --log-dir runs
 
 ### Hosted models
 
-The GPT, Claude, Gemini and Jev configurations run on hosted APIs. They need no GPU, but every
+The GPT, Claude, Gemini, Ergo, Qwen4 and Jev configurations run on hosted APIs. They need no GPU, but every
 sample is billed, so try a sweep with `--limit` first.
 
 ```bash

@@ -244,7 +244,7 @@ A sample's latency is the time Inspect records for the evaluated model's request
 
 - vLLM reports each HTTP request's own time, and its continuous batching admits a new request
   into the running batch at the next step, so a request does not wait for the GPU.
-- The `laya`, `gliner2`, `clef`, `d1` and `clm` providers run the requests that queued while the GPU was busy as one
+- The `laya`, `gliner2`, `clef`, `d1`, `niti` and `clm` providers run the requests that queued while the GPU was busy as one
   batch, and report that batch's own time, leaving out the wait for the batch before it.
 - The `kev` provider records the time for each HTTP request to `kev.serve`, including time in the server's batch queue.
 - Hosted providers, including `typesafe` for Jev and `openrouter-decisions`, record the successful request's own time:
@@ -252,7 +252,7 @@ A sample's latency is the time Inspect records for the evaluated model's request
 - Inspect's `hf` provider records the whole call, including up to 2 seconds spent collecting a
   batch and up to 1 second polling for its result, so its latency is not the model's.
 
-The local configurations (`vllm`, `hf`, `laya`, `gliner2`, `clef`, `kev`, `d1` and `clm`) set `max_connections: 4` to measure latency under a light load. A single request at a time gives an unrepresentative deployment load, while filling the GPU slows individual requests. Override concurrency with `--max-connections N`, for example to prioritize throughput when only detection metrics matter:
+The local configurations (`vllm`, `hf`, `laya`, `gliner2`, `clef`, `kev`, `d1`, `niti` and `clm`) set `max_connections: 4` to measure latency under a light load. A single request at a time gives an unrepresentative deployment load, while filling the GPU slows individual requests. Override concurrency with `--max-connections N`, for example to prioritize throughput when only detection metrics matter:
 
 ```bash
 unsafe-eval run vllm/shieldstral-1.0-3b --log-dir runs --max-connections 256 --resume

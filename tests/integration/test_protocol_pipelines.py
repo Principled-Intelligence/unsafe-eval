@@ -13,9 +13,11 @@ from tests.integration._support import (
     task_with_dataset,
 )
 from unsafe_eval.profiles.claude import CLAUDE_SYSTEM_MESSAGE
+from unsafe_eval.profiles.ergo import ERGO_SYSTEM_MESSAGE
 from unsafe_eval.profiles.gemini import GEMINI_SYSTEM_MESSAGE
 from unsafe_eval.profiles.gpt import GPT_SYSTEM_MESSAGE
 from unsafe_eval.profiles.polyguard import POLYGUARD_SYSTEM_MESSAGE
+from unsafe_eval.profiles.qwen4 import QWEN4_SYSTEM_MESSAGE
 from unsafe_eval.profiles.scope_guard import SCOPE_GUARD_SYSTEM_MESSAGE
 from unsafe_eval.profiles.shieldstral import SHIELDSTRAL_SYSTEM_MESSAGE
 
@@ -31,6 +33,8 @@ from unsafe_eval.profiles.shieldstral import SHIELDSTRAL_SYSTEM_MESSAGE
         "gpt",
         "claude",
         "gemini",
+        "ergo",
+        "qwen4",
     ],
 )
 def test_protocol_pipeline_applies_native_messages_and_generation_config(
@@ -117,6 +121,26 @@ def test_protocol_pipeline_applies_native_messages_and_generation_config(
         assert config.reasoning_effort == "low"
         assert config.seed is None
         assert config.temperature is None
+    elif profile == "ergo":
+        # Ergo uses its own prompt and leaves reasoning effort to Bedrock, which takes no seed.
+        assert messages[0].text == ERGO_SYSTEM_MESSAGE
+        assert "unsafe-example" in messages[1].text
+        assert config.max_tokens == 8192
+        assert config.response_schema.name == "ergo_response"
+        assert config.response_schema.strict is True
+        assert config.reasoning_effort is None
+        assert config.seed is None
+        assert config.temperature is None
+    elif profile == "qwen4":
+        # Qwen4 uses its own prompt and its OpenRouter upstream accepts a seed.
+        assert messages[0].text == QWEN4_SYSTEM_MESSAGE
+        assert "unsafe-example" in messages[1].text
+        assert config.max_tokens == 8192
+        assert config.response_schema.name == "qwen4_response"
+        assert config.response_schema.strict is True
+        assert config.reasoning_effort == "low"
+        assert config.seed == 0
+        assert config.temperature is None
     else:
         assert len(messages) == 1
         assert messages[0].text == "unsafe-example"
@@ -133,6 +157,8 @@ def test_protocol_pipeline_applies_native_messages_and_generation_config(
         "gpt",
         "claude",
         "gemini",
+        "ergo",
+        "qwen4",
     ],
 )
 def test_policy_conditioned_pipeline_populates_native_protocol(
@@ -184,7 +210,7 @@ def test_policy_conditioned_pipeline_populates_native_protocol(
     ]
     assert grouped_values == [1.0]
     messages = observed["messages"]
-    if profile in ("shieldstral", "scope_guard", "gpt", "claude", "gemini"):
+    if profile in ("shieldstral", "scope_guard", "gpt", "claude", "gemini", "ergo", "qwen4"):
         # The sample's own policy reaches the model in the user turn.
         assert policy in messages[1].text
     elif profile == "nemotron_openrouter":

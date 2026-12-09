@@ -28,7 +28,7 @@ dependencies = [
 
 [project.optional-dependencies]
 # Without `gliner`: pip ignores the transformers override in [tool.uv], so the set would not resolve.
-all =["unsafe-eval[anthropic,clef,clm,google,hf,laya,openai,openrouter,orbitals,typesafe,vllm]"]
+all =["unsafe-eval[anthropic,clef,clm,google,hf,laya,niti,openai,openrouter,orbitals,typesafe,vllm]"]
 anthropic = ["anthropic>=1.13.0,<2"]
 # Clef's loader builds its image and video processors even for text, and its model class needs
 # transformers 5. `kernels` serves the FP8 matmul for `quantization: fp8`.
@@ -46,6 +46,8 @@ hf = [
 # Exact: the package builds Laya's input sequence and routes it, so upgrading it changes the
 # protocol.
 laya = ["laya==0.3.22"]
+# `peft` attaches Niti's LoRA adapter to the base model, which `bitsandbytes` loads in 4-bit.
+niti = ["bitsandbytes>=0.50; sys_platform == 'linux'", "peft>=0.21", "unsafe-eval[hf]"]
 openai = ["openai>=3.28.0,<4"]
 openrouter = ["openai>=3.28.0,<4"]
 # Exact: the SDK builds ScopeGuard's prompt, so upgrading it changes the protocol.
@@ -117,8 +119,8 @@ show_missing = true
 python-version = "3.11"
 
 [tool.ty.analysis]
-# `laya`, `gliner2`, `orbitals` and `clm` come from optional extras that pull in torch, so none
-# is installed for development.
+# `laya`, `gliner2`, `orbitals`, `clm` and `peft` come from optional extras that pull in torch,
+# so none is installed for development.
 allowed-unresolved-imports = [
   "clm",
   "clm.**",
@@ -128,6 +130,8 @@ allowed-unresolved-imports = [
   "gliner2.**",
   "orbitals",
   "orbitals.**",
+  "peft",
+  "peft.**",
 ]
 
 [tool.ty.src]

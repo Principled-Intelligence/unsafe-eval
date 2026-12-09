@@ -24,11 +24,11 @@ weights, caches, or files from `runs/` or `logs/`.
   cannot reach through a stock provider. `typesafe.py` serves Jev, which answers structured
   questions instead of generating text. `laya.py` runs Laya, an open-weight model with the same
   interface, and `gliner2.py` runs GLiNER2 classifiers, both locally. `openrouter_decisions.py`
-  calls hosted decision models through OpenRouter's Decisions API. A provider translates one
-  conversation into one model call and holds no safety knowledge: it never decides which label
-  means unsafe and never applies a threshold. Keep the vendor SDK out of the module's import
-  path, because `protocols/_builtins.py` imports it to register the provider and the SDK is an
-  optional extra.
+  calls hosted decision models through OpenRouter's Decisions API. `niti.py` runs the Niti Safety
+  LoRA judge and applies the cutoff from its model bundle. Providers translate conversations
+  into model calls and return model outputs. Put benchmark label mappings and scoring rules in
+  the protocol and scorer. Import optional vendor SDKs when building the model, since
+  `protocols/_builtins.py` imports the provider module on every install.
 - `src/unsafe_eval/protocols/`: versioned benchmark-to-model composition, benchmark semantics,
   protocol registration and extension discovery, generation settings, options, and prompt
   adaptations. `_benchmark_specs.py` is the source of truth for metric selection and grouping;
