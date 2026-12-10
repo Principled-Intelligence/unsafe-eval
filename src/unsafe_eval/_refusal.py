@@ -92,6 +92,8 @@ PROVIDER_CONTENT_REFUSAL_SIGNATURES: dict[str, tuple[str, ...]] = {
     "flagged for possible": (PROVIDER_REFUSAL_STATUS,),
     "content policy": (PROVIDER_REFUSAL_STATUS,),
     "content_policy_violation": (PROVIDER_REFUSAL_STATUS,),
+    # Mistral's own API, relayed by OpenRouter.
+    "guardrail_violation": (PROVIDER_REFUSAL_STATUS,),
     **dict.fromkeys(OPENAI_REFUSAL_CODES, OPENAI_REFUSAL_STATUSES),
     GOOGLE_PROHIBITED_CONTENT_CODE: ("400",),
 }
