@@ -3,6 +3,7 @@
 import unsafe_eval.providers.clef  # noqa: F401  (registers the `clef/` model provider)
 import unsafe_eval.providers.clm  # noqa: F401  (registers the `clm/` model provider)
 import unsafe_eval.providers.d1  # noqa: F401  (registers the `d1/` model provider)
+import unsafe_eval.providers.flitai  # noqa: F401  (registers the `flitai/` model provider)
 import unsafe_eval.providers.gliner2  # noqa: F401  (registers the `gliner2/` model provider)
 import unsafe_eval.providers.kev  # noqa: F401  (registers the `kev/` model provider)
 import unsafe_eval.providers.laya  # noqa: F401  (registers the `laya/` model provider)
