@@ -9,7 +9,7 @@ from unsafe_eval.protocols import resolve_protocol, route_spec
 CONFIG_DIR = Path(__file__).parents[2] / "src" / "unsafe_eval" / "configs"
 
 # A checked configuration pins its model wherever the provider can express one. `vllm/`, `hf/`,
-# `laya/`, `gliner2/`, `clef/`, `kev/`, `d1/`, `clm/`, `niti/` and `orbitals/`
+# `laya/`, `gliner2/`, `clef/`, `kev/`, `d1/`, `clm/`, `niti/`, `flitai/` and `orbitals/`
 # take a hub commit hash.
 # `openrouter/` takes a dated snapshot slug, which is weaker -- it identifies a published build
 # rather than its bytes -- but is still not a moving alias. `typesafe/` takes an exact model
@@ -37,6 +37,7 @@ PROVIDER_PREFIXES = (
     "clm/",
     "openrouter-decisions/",
     "niti/",
+    "flitai/",
 )
 
 # Configurations whose provider publishes no immutable identifier for the model
@@ -108,6 +109,8 @@ CONFIG_REVISIONS = {
     "d1/d1-3b": "da1fe36a861f24690f27f622dca1d8688503d113",
     "niti/niti-safety-9b": "aaaaa6de9cb98e8bdf39ec2082242f84f231d361",
     "clm/clm-v0.1-8b": "e939398d4556fcd9400c76fa8c5a513202f42b0a",
+    "flitai/flitai-one-1.7b-turbo": "4aab2016475efd8a51aa2927089f834483f82fe3",
+    "flitai/flitai-one-30b-a3b": "a04b6f999b26d2deda6abb3261d9901be4d41d6f",
     "kev/parakh-4b": "f2992d283fd8eac93ea2b15712d23eb8fcc467df",
     "gliner2/gliner2.5-decide": "7ee5da4c2415e32259bcdc0b1a7367c32ce8d6f6",
     "gliner2/gliguard-300m": "0e9b87233990dd3ff657ef7a540ee2b62b07c7d6",
@@ -196,6 +199,9 @@ CONFIG_PROTOCOLS = {
     "kev/parakh-4b": "jev",
     # Niti uses Jev's System One questions.
     "niti/niti-safety-9b": "jev",
+    # Flitai One answers the System One questions of Jev with an option letter.
+    "flitai/flitai-one-1.7b-turbo": "jev",
+    "flitai/flitai-one-30b-a3b": "jev",
     "vllm/qwen3-guard-gen-0.6b": "qwen3-guard-gen",
     "hf/qwen3-guard-gen-0.6b": "qwen3-guard-gen",
     "vllm/qwen3-guard-gen-4b": "qwen3-guard-gen",

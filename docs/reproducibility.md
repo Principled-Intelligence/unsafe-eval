@@ -59,13 +59,15 @@ With any other revision the task leaves the digest out, since it would describe 
 | d1-3B | `LiquidAI/d1-3B` | `da1fe36a861f24690f27f622dca1d8688503d113` |
 | CLM-v0.1-8B heads | `Contrastive-LM/CLM-v0.1-8B` | `e939398d4556fcd9400c76fa8c5a513202f42b0a` |
 | CLM-v0.1-8B encoder | `Qwen/Qwen3-8B` | `b968826d9c46dd6066d109eabc6255188de91218` |
+| Flitai One 1.7B-Turbo (FP8) | `flitailabs/flitai-one-1.7b-turbo-fp8` | `4aab2016475efd8a51aa2927089f834483f82fe3` |
+| Flitai One 30B-A3B (FP8) | `flitailabs/flitai-one-30b-a3b-fp8` | `a04b6f999b26d2deda6abb3261d9901be4d41d6f` |
 
 How exactly a run can be repeated depends on where the model is served.
 
 ### Self-hosted models: exact
 
 `vllm/` and `hf/` configurations pass a hub commit as the `revision` model argument, so the table
-identifies the exact weights. `laya/`, `gliner2/`, `clef/`, `d1/`, `niti/` and `orbitals/` require one, and each
+identifies the exact weights. `laya/`, `gliner2/`, `clef/`, `d1/`, `niti/`, `flitai/` and `orbitals/` require one, and each
 provider downloads the checkpoint at that commit and loads it from there. GLiNER2 needs this
 because the `gliner2` package's loader accepts a revision but still fetches the tokenizer from
 `main`, and d1 because its code loads the tokenizer from the model's own path without a revision.

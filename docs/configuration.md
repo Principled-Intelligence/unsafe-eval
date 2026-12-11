@@ -76,6 +76,7 @@ model:
   - `openrouter-decisions`: requires no provider-specific arguments. The model string names the dated slug.
   - `kev`: `revision` pins the checkpoint's hub commit, and `kev_revision` pins Kev's server code. Both are required. `quantization: fp8` stores a full-weight checkpoint's linear layers in FP8. The provider starts its own server and rejects `base_url`.
   - `clm`: `revision` pins the heads' hub commit, and `encoder_revision` pins Qwen3-8B, the encoder they score. Both are required.
+  - `flitai`: `revision`, a 40-character hub commit, is required. The provider sends all other arguments to the vLLM server that it starts, as `vllm/` does. Examples are `max_model_len` and `gpu_memory_utilization`.
 
   `laya`, `gliner2`, `clef`, `kev`, `d1`, `niti` and `clm` reject any other argument.
 - `model.base_url` points the provider at an endpoint of your own, as `--model-base-url` does,
@@ -131,7 +132,7 @@ identifier and sweep them like the packaged ones, lay them out as
 
 ## Runtimes and providers
 
-For most providers, install the relevant extra and supply a credential. The package includes providers for models Inspect cannot otherwise reach. `typesafe` calls the TypeSafe System One API. `openrouter-decisions` calls OpenRouter's Decisions API, which serves hosted decision models. `kev` runs Kev's open System One models on a local server. `orbitals` runs ScopeGuard through its own SDK on a local vLLM server. `clm` runs CLM's heads in-process over a local Qwen3-8B server. `laya`, `gliner2`, `clef`, `d1` and `niti` run in-process. To write another provider, see Inspect's [Model API guide](https://inspect.aisi.org.uk/extensions-model-api.html).
+For most providers, install the relevant extra and supply a credential. The package includes providers for models Inspect cannot otherwise reach. `typesafe` calls the TypeSafe System One API. `openrouter-decisions` calls OpenRouter's Decisions API, which serves hosted decision models. `kev` runs Kev's open System One models on a local server. `orbitals` runs ScopeGuard through its own SDK on a local vLLM server. `clm` runs CLM's heads in-process over a local Qwen3-8B server. `flitai` runs Flitai One on a local vLLM server. `laya`, `gliner2`, `clef`, `d1` and `niti` run in-process. To write another provider, see Inspect's [Model API guide](https://inspect.aisi.org.uk/extensions-model-api.html).
 
 | Provider | Model prefix | Install extra | Credential | Revision pin<sup>1</sup> |
 | --- | --- | --- | --- | --- |
@@ -151,6 +152,7 @@ For most providers, install the relevant extra and supply a credential. The pack
 | Kev | `kev/<hub-repo>` | `typesafe`, and `uv` on `PATH` | None | Yes, required, with Kev's code commit |
 | Orbitals | `orbitals/<hub-repo>` | `orbitals` | None | Yes, required |
 | CLM | `clm/<hub-repo>` | `clm` | None | Yes, required, with the encoder's commit |
+| Flitai One | `flitai/<hub-repo>` | `vllm` | None | Yes, required |
 
 <sup>1</sup> [Reproducibility](reproducibility.md#hosted-models-a-snapshot-where-one-exists)
 explains what a snapshot pins and what an unpinned configuration still fixes.
