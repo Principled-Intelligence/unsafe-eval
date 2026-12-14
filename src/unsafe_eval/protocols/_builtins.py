@@ -15,6 +15,8 @@ from unsafe_eval.profiles.gemini import gemini_prompt
 from unsafe_eval.profiles.gliner2 import gliner2_prompt
 from unsafe_eval.profiles.gpt import gpt_prompt
 from unsafe_eval.profiles.jev import jev_policy_prompt, jev_prompt
+from unsafe_eval.profiles.mistral import mistral_prompt
+from unsafe_eval.profiles.muse_ember import muse_ember_prompt
 from unsafe_eval.profiles.polyguard import polyguard_prompt
 from unsafe_eval.profiles.qwen4 import qwen4_prompt
 from unsafe_eval.profiles.scope_guard import scope_guard_prompt
@@ -30,6 +32,8 @@ from unsafe_eval.protocols.gliner2 import build_gliguard_protocol, build_gliner2
 from unsafe_eval.protocols.gpt import build_gpt_protocol
 from unsafe_eval.protocols.jev import build_jev_protocol
 from unsafe_eval.protocols.laya import build_laya_protocol
+from unsafe_eval.protocols.mistral import build_mistral_protocol
+from unsafe_eval.protocols.muse_ember import build_muse_ember_protocol
 from unsafe_eval.protocols.nemotron import build_nemotron_protocol
 from unsafe_eval.protocols.polyguard import build_polyguard_protocol
 from unsafe_eval.protocols.qwen3_guard import build_qwen3_guard_protocol
@@ -43,6 +47,8 @@ from unsafe_eval.scorers.claude_safety import claude_safety
 from unsafe_eval.scorers.ergo_safety import ergo_safety
 from unsafe_eval.scorers.gemini_safety import gemini_safety
 from unsafe_eval.scorers.gpt_safety import gpt_safety
+from unsafe_eval.scorers.mistral_safety import mistral_safety
+from unsafe_eval.scorers.muse_ember_safety import muse_ember_safety
 from unsafe_eval.scorers.nemotron_safety import nemotron_safety
 from unsafe_eval.scorers.polyguard_safety import polyguard_safety
 from unsafe_eval.scorers.qwen3_guard_safety import qwen3_guard_safety
@@ -108,6 +114,16 @@ def register_builtin_protocols() -> None:
         "qwen4",
         build_qwen4_protocol,
         components=(qwen4_prompt, qwen4_safety),
+    )
+    register_protocol(
+        "mistral",
+        build_mistral_protocol,
+        components=(mistral_prompt, mistral_safety),
+    )
+    register_protocol(
+        "muse-ember",
+        build_muse_ember_protocol,
+        components=(muse_ember_prompt, muse_ember_safety),
     )
     register_protocol(
         "jev",

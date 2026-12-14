@@ -74,6 +74,8 @@ CONFIG_REVISIONS = {
     "openrouter/gpt-6.1-sol": "gpt-6.1-sol-20260929",
     "openrouter/gpt-6.2-sol": "gpt-6.2-sol-20261117",
     "openrouter/ergo-1.0": "ergo-1.0-20261201",
+    "openrouter/mistral-large-4.0": "mistral-large-4-0-20261006",
+    "openrouter/muse-ember-1.1": "muse-ember-1.1-20261208:free",
     # Undated Claude IDs are snapshots too.
     "anthropic/claude-haiku-4.5": "claude-haiku-4-5-20251001",
     "anthropic/claude-sonnet-5": "anthropic/claude-sonnet-5",
@@ -152,6 +154,8 @@ CONFIG_PROTOCOLS = {
     "openai/gpt-6.1-sol": "gpt",
     "openrouter/ergo-1.0": "ergo",
     "openrouter/qwen4-35b-a3b": "qwen4",
+    "openrouter/mistral-large-4.0": "mistral",
+    "openrouter/muse-ember-1.1": "muse-ember",
     # One claude protocol for every Claude tree, over either route.
     "anthropic/claude-haiku-4.5": "claude",
     "anthropic/claude-sonnet-5": "claude",
