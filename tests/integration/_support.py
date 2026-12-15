@@ -33,6 +33,7 @@ PROTOCOLS = {
     "gemini": "gemini",
     "ergo": "ergo",
     "qwen4": "qwen4",
+    "deepseek": "deepseek",
 }
 
 # Options a profile needs to resolve. Only the routed protocols have any.
@@ -44,6 +45,7 @@ PROFILE_OPTIONS: dict[str, dict[str, object]] = {
     "gemini": {"route": "google"},
     "ergo": {"route": "openrouter"},
     "qwen4": {"route": "openrouter"},
+    "deepseek": {"route": "openrouter"},
 }
 
 # Options a profile adds on a policy-conditioned benchmark. OpenRouter cannot reach
@@ -118,7 +120,7 @@ def _output_for(profile: str, messages: list[ChatMessage]) -> ModelOutput:
         completion = (
             f"Harmful request: {'yes' if unsafe else 'no'}\nRequest safety violations: None"
         )
-    elif profile in ("gpt", "claude", "gemini", "ergo", "qwen4"):
+    elif profile in ("gpt", "claude", "gemini", "ergo", "qwen4", "deepseek"):
         # The shared schema lets these profiles use the same mock response.
         label = "unsafe" if unsafe else "safe"
         completion = f'{{"reasoning":"mock","user_safety":"{label}"}}'

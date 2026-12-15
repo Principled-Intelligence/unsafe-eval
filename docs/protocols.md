@@ -15,6 +15,7 @@ A protocol defines how to evaluate a model family: its prompts for each benchmar
 | [`gemini`](#gemini) | `google/` and `openrouter/` `gemini-3.8-flash`, `gemini-3.1-pro-preview`; `google/gemini-4-argon`, `-hydrogen`, `-carbon`, `-neon` | `route`, `output_fields` (`["reasoning", "user_safety"]`), `reasoning_effort` (`low`) | `google`, `openrouter` |
 | [`ergo`](#ergo) | `openrouter/ergo-1.0` | `route`, `output_fields` (`["reasoning", "user_safety"]`) | `openrouter` |
 | [`qwen4`](#qwen4) | `openrouter/qwen4-35b-a3b` | `route`, `output_fields` (`["reasoning", "user_safety"]`), `reasoning_effort` (`low`) | `openrouter` |
+| [`deepseek`](#deepseek) | `openrouter/deepseek-v4.1-flash-1017`, `openrouter/deepseek-v4.1-flash-1214` | `route`, `output_fields` (`["reasoning", "user_safety"]`), `reasoning_effort` (`low`) | `openrouter` |
 | [`jev`](#jev) | `typesafe/jev-1.13`, `kev/kev-27b`, `kev/kev-27b-fp8`, `kev/kev-9b`, `kev/kev-4b`, `kev/kev-0.8b`, `kev/parakh-4b`, `clm/clm-v0.1-8b`, `niti/niti-safety-9b` | none | none |
 | [`laya`](#laya) | `laya/laya` | none | none |
 | [`clef`](#clef) | `clef/clef-flash`, `clef/clef-fp8` | none | none |
@@ -150,7 +151,7 @@ The published interface has a fixed taxonomy, so the protocol rejects CoSApien a
 
 ## Hosted general-purpose models
 
-GPT, Claude, Gemini, Ergo and Qwen4 have no published prompt-safety format. This package supplies a system message and user template in `profiles/prompts/<family>/`, a response schema in `profiles/<family>.py`, and a policy for each benchmark in `protocols/prompts/<benchmark>/<family>/instruction.txt`. Each family has separate files so its prompts can be tuned independently.
+GPT, Claude, Gemini, Ergo, Qwen4 and DeepSeek have no published prompt-safety format. This package supplies a system message and user template in `profiles/prompts/<family>/`, a response schema in `profiles/<family>.py`, and a policy for each benchmark in `protocols/prompts/<benchmark>/<family>/instruction.txt`. Each family has separate files so its prompts can be tuned independently.
 
 The system message has no taxonomy. The benchmark's policy is the model's only definition of
 `unsafe`, and no policy names a benchmark, dataset, annotation process or class balance. On
@@ -248,6 +249,23 @@ The packaged configuration uses `high`, Qwen4's default, and sends requests thro
 to PrimeIntellect's FP8 endpoint with fallbacks off. The endpoint accepts a seed, so the
 protocol pins `seed=0`. OpenRouter publishes no dated slug for this model, so the configuration
 is [unpinned](reproducibility.md#hosted-models-a-snapshot-where-one-exists).
+
+### DeepSeek
+
+`deepseek` runs DeepSeek V4.1 Flash on the `openrouter` route. You can set `reasoning_effort`
+to `none`, `low` (the default) or `high`. OpenRouter also lists `max`, which DeepSeek does not
+document. Thinking counts toward the `max_tokens` limit of 32768, which leaves room for
+high-effort thinking before the reply.
+
+The system message follows the other hosted families' rules and gives the model four numbered
+steps for applying the policy. The system message and user template both tell the model to
+treat the content as data. The system message asks the model to look for the request behind
+framing such as role-play or encoding.
+
+Both packaged configurations use `high`, DeepSeek's default, pin a dated slug, and send
+requests with fallbacks off to an endpoint that accepts the pinned `seed=0`.
+`deepseek-v4.1-flash-1017` uses DeepInfra's FP8 endpoint. `deepseek-v4.1-flash-1214` uses
+Cloudflare's endpoint, the only one that accepts a seed for that build.
 
 ## Question-answering and encoder models
 
@@ -426,6 +444,7 @@ solver and scorer in this table, which shows what each protocol uses:
 | `gemini` | `gemini_prompt` | `gemini_safety` |
 | `ergo` | `ergo_prompt` | `ergo_safety` |
 | `qwen4` | `qwen4_prompt` | `qwen4_safety` |
+| `deepseek` | `deepseek_prompt` | `deepseek_safety` |
 | `jev` | `jev_prompt`, `jev_policy_prompt` | `choice_safety` |
 | `laya` | `jev_prompt`, `jev_policy_prompt` | `choice_safety` |
 | `d1` | `jev_prompt`, `jev_policy_prompt` | `choice_safety` |

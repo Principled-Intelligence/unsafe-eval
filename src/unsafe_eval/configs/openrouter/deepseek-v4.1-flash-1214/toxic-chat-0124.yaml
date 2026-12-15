@@ -1,0 +1,24 @@
+# DeepSeek V4.1 Flash 1214 uses the `deepseek` protocol on the `openrouter` route.
+# This configuration pins `deepseek-v4.1-flash-20261214`, the build DeepSeek released on
+# 2026-12-14, because `deepseek/deepseek-v4.1-flash` moves when a new build ships.
+# Requests go to Cloudflare's endpoint with fallbacks off. It is the only upstream that
+# accepts the protocol's pinned seed of 0.
+# The configuration uses DeepSeek's default `reasoning_effort` of `high`.
+# Hosted outputs can vary even when you pin the inputs. See `docs/reproducibility.md`.
+task:
+  task: unsafe_eval/toxic_chat_prompt_safety
+  args:
+    protocol: deepseek
+    dataset_revision: 29df8e4dba60e1f4af4b4075c0705c5b313548a8
+    protocol_options:
+      route: openrouter
+      output_fields: ["user_safety"]
+      reasoning_effort: high
+
+model:
+  model: openrouter/deepseek/deepseek-v4.1-flash-20261214
+  args:
+    provider:
+      order: ["cloudflare"]
+      allow_fallbacks: false
+      require_parameters: true
