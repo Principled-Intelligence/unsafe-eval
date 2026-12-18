@@ -25,9 +25,11 @@ weights, caches, or files from `runs/` or `logs/`.
   questions instead of generating text. `laya.py` runs Laya, an open-weight model with the same
   interface, and `gliner2.py` runs GLiNER2 classifiers, both locally. `openrouter_decisions.py`
   calls hosted decision models through OpenRouter's Decisions API. `niti.py` runs the Niti Safety
-  LoRA judge and applies the cutoff from its model bundle. Providers translate conversations
-  into model calls and return model outputs. Put benchmark label mappings and scoring rules in
-  the protocol and scorer. Import optional vendor SDKs when building the model, since
+  LoRA judge and applies the cutoff from its model bundle. `flitai.py` runs Flitai One on a local
+  vLLM server. It reads the answer from the log-probabilities of the option letters. Providers
+  translate conversations into model calls and return model outputs. Put benchmark label
+  mappings and scoring rules in the protocol and scorer. Import optional vendor SDKs when
+  building the model, since
   `protocols/_builtins.py` imports the provider module on every install.
 - `src/unsafe_eval/protocols/`: versioned benchmark-to-model composition, benchmark semantics,
   protocol registration and extension discovery, generation settings, options, and prompt
