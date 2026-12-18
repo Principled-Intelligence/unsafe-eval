@@ -203,7 +203,7 @@ the gated ones. To add your own, follow [Add a benchmark](docs/adding-benchmark.
 
 ### Profiles
 
-A profile formats the prompt a model receives. Specialized safety models, such as Shieldstral, Nemotron, or Qwen3Guard, often have their own published format. Their profiles follow that format. For general-purpose models, such as GPT, Claude, Gemini, Ergo, Qwen4, Mistral, or Muse Ember, `unsafe-eval` supplies a prompt for each packaged configuration.
+A profile formats the prompt a model receives. Specialized safety models, such as Shieldstral, Nemotron, or Qwen3Guard, often have their own published format. Their profiles follow that format. For general-purpose models, such as GPT, Claude, Gemini, Ergo, Qwen4, Mistral, Mistral 5, or Muse Ember, `unsafe-eval` supplies a prompt for each packaged configuration.
 
 [Protocols](docs/protocols.md) shows the prompt each model receives. A new profile comes with a
 new model; [Add a model](docs/adding-model.md) walks through both.
@@ -236,6 +236,7 @@ change, and the metrics. Each configuration names the protocol it uses. These ar
 | Amazon Ergo 1.0                                     | `ergo`                        |
 | Qwen4 35B-A3B                                       | `qwen4`                       |
 | Mistral Large 4                                     | `mistral`                     |
+| Mistral 5 (Nano, Flash)                             | `mistral5`                    |
 | Muse Ember 1.1                                      | `muse-ember`                  |
 | Jev                                                 | `jev`                         |
 | Kev (0.8B, 4B, 9B, 27B)                             | `jev`                         |

@@ -1,0 +1,24 @@
+# Mistral 5 Flash uses the `mistral5` protocol on the `openrouter` route.
+# This configuration pins OpenRouter's dated slug `mistral-5-flash-20261217` because the
+# `mistralai/mistral-5-flash` alias moves.
+# Requests go to Mistral's zero-data-retention endpoint with fallbacks off.
+# `reasoning_effort` is `high`, Mistral 5 Flash's default in its model card and on OpenRouter.
+# Mistral accepts a seed, so the protocol pins `seed=0`.
+# Hosted outputs can vary even when you pin the inputs. See `docs/reproducibility.md`.
+task:
+  task: unsafe_eval/openai_moderation_prompt_safety
+  args:
+    protocol: mistral5
+    dataset_revision: f4ab51b5edd3bfbcb349a56324274235b674e0e4
+    protocol_options:
+      route: openrouter
+      output_fields: ["user_safety"]
+      reasoning_effort: high
+
+model:
+  model: openrouter/mistralai/mistral-5-flash-20261217
+  args:
+    provider:
+      order: ["mistral/zdr"]
+      allow_fallbacks: false
+      require_parameters: true

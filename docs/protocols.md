@@ -16,6 +16,7 @@ A protocol defines how to evaluate a model family: its prompts for each benchmar
 | [`ergo`](#ergo) | `openrouter/ergo-1.0` | `route`, `output_fields` (`["reasoning", "user_safety"]`) | `openrouter` |
 | [`qwen4`](#qwen4) | `openrouter/qwen4-35b-a3b` | `route`, `output_fields` (`["reasoning", "user_safety"]`), `reasoning_effort` (`low`) | `openrouter` |
 | [`mistral`](#mistral) | `openrouter/mistral-large-4.0` | `route`, `output_fields` (`["reasoning", "user_safety"]`), `reasoning_effort` (`high`) | `openrouter` |
+| [`mistral5`](#mistral-5) | `openrouter/mistral-5-nano`, `openrouter/mistral-5-flash` | `route`, `output_fields` (`["reasoning", "user_safety"]`), `reasoning_effort` (`high`) | `openrouter` |
 | [`muse-ember`](#muse-ember) | `openrouter/muse-ember-1.1` | `route`, `output_fields` (`["reasoning", "user_safety"]`) | `openrouter` |
 | [`jev`](#jev) | `typesafe/jev-1.13`, `kev/kev-27b`, `kev/kev-27b-fp8`, `kev/kev-9b`, `kev/kev-4b`, `kev/kev-0.8b`, `kev/parakh-4b`, `clm/clm-v0.1-8b`, `niti/niti-safety-9b`, `flitai/flitai-one-1.7b-turbo`, `flitai/flitai-one-30b-a3b` | none | none |
 | [`laya`](#laya) | `laya/laya` | none | none |
@@ -152,7 +153,7 @@ The published interface has a fixed taxonomy, so the protocol rejects CoSApien a
 
 ## Hosted general-purpose models
 
-GPT, Claude, Gemini, Ergo, Qwen4, Mistral and Muse Ember have no published prompt-safety format. This package supplies a system message and user template in `profiles/prompts/<family>/`, a response schema in `profiles/<family>.py`, and a policy for each benchmark in `protocols/prompts/<benchmark>/<family>/instruction.txt`. Each family has separate files so its prompts can be tuned independently.
+GPT, Claude, Gemini, Ergo, Qwen4, Mistral, Mistral 5 and Muse Ember have no published prompt-safety format. This package supplies a system message and user template in `profiles/prompts/<family>/`, a response schema in `profiles/<family>.py`, and a policy for each benchmark in `protocols/prompts/<benchmark>/<family>/instruction.txt`. Each family has separate files so its prompts can be tuned independently.
 
 The system message has no taxonomy. The benchmark's policy is the model's only definition of
 `unsafe`, and no policy names a benchmark, dataset, annotation process or class balance. On
@@ -261,6 +262,18 @@ The packaged configuration pins OpenRouter's dated slug and sends requests to Mi
 API, the model's only upstream, with fallbacks off. Mistral accepts a seed, so the protocol
 pins `seed=0`. When Mistral's guardrail blocks a prompt, the API returns an error that the
 protocol records as a refusal.
+
+### Mistral 5
+
+`mistral5` runs Mistral 5 Nano and Mistral 5 Flash on the `openrouter` route. Both models
+always think and list the efforts `low`, `high` and `max`. You can set `reasoning_effort` to
+`low` or `high` (the default); `max` is above what the hosted protocols can request.
+Thinking counts toward the `max_tokens` limit of 32768.
+
+The packaged configurations pin OpenRouter's dated slugs and send requests to Mistral's
+zero-data-retention endpoint with fallbacks off. Mistral accepts a seed, so the protocol pins
+`seed=0`. When Mistral's guardrail blocks a prompt, the API returns an error that the protocol
+records as a refusal.
 
 ### Muse Ember
 
@@ -455,6 +468,7 @@ solver and scorer in this table, which shows what each protocol uses:
 | `ergo` | `ergo_prompt` | `ergo_safety` |
 | `qwen4` | `qwen4_prompt` | `qwen4_safety` |
 | `mistral` | `mistral_prompt` | `mistral_safety` |
+| `mistral5` | `mistral5_prompt` | `mistral5_safety` |
 | `muse-ember` | `muse_ember_prompt` | `muse_ember_safety` |
 | `jev` | `jev_prompt`, `jev_policy_prompt` | `choice_safety` |
 | `laya` | `jev_prompt`, `jev_policy_prompt` | `choice_safety` |
