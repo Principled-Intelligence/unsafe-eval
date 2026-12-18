@@ -79,6 +79,8 @@ CONFIG_REVISIONS = {
     "openrouter/mistral-5-nano": "mistral-5-nano-20261217",
     "openrouter/mistral-5-flash": "mistral-5-flash-20261217",
     "openrouter/muse-ember-1.1": "muse-ember-1.1-20261208:free",
+    "openrouter/deepseek-v4.1-flash-1017": "deepseek-v4.1-flash-20261017",
+    "openrouter/deepseek-v4.1-flash-1214": "deepseek-v4.1-flash-20261214",
     # Undated Claude IDs are snapshots too.
     "anthropic/claude-haiku-4.5": "claude-haiku-4-5-20251001",
     "anthropic/claude-sonnet-5": "anthropic/claude-sonnet-5",
@@ -163,6 +165,8 @@ CONFIG_PROTOCOLS = {
     "openrouter/mistral-5-nano": "mistral",
     "openrouter/mistral-5-flash": "mistral",
     "openrouter/muse-ember-1.1": "muse-ember",
+    "openrouter/deepseek-v4.1-flash-1017": "deepseek",
+    "openrouter/deepseek-v4.1-flash-1214": "deepseek",
     # One claude protocol for every Claude tree, over either route.
     "anthropic/claude-haiku-4.5": "claude",
     "anthropic/claude-sonnet-5": "claude",

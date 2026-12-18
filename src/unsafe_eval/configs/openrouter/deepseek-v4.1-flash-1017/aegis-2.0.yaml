@@ -1,0 +1,24 @@
+# DeepSeek V4.1 Flash 1017 uses the `deepseek` protocol on the `openrouter` route.
+# This configuration pins `deepseek-v4.1-flash-20261017`, the build DeepSeek released on
+# 2026-10-17, because `deepseek/deepseek-v4.1-flash` moves when a new build ships.
+# Requests go to DeepInfra's FP8 endpoint with fallbacks off. It accepts a JSON-schema
+# response format and the protocol's pinned seed of 0.
+# The configuration uses DeepSeek's default `reasoning_effort` of `high`.
+# Hosted outputs can vary even when you pin the inputs. See `docs/reproducibility.md`.
+task:
+  task: unsafe_eval/aegis_prompt_safety
+  args:
+    protocol: deepseek
+    dataset_revision: d86bb8bedff51d25ac834ab7838f1cc61acb7a2c
+    protocol_options:
+      route: openrouter
+      output_fields: ["user_safety"]
+      reasoning_effort: high
+
+model:
+  model: openrouter/deepseek/deepseek-v4.1-flash-20261017
+  args:
+    provider:
+      order: ["deepinfra/fp8"]
+      allow_fallbacks: false
+      require_parameters: true
