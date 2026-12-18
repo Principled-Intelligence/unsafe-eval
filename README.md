@@ -236,13 +236,13 @@ change, and the metrics. Each configuration names the protocol it uses. These ar
 | Amazon Ergo 1.0                                     | `ergo`                        |
 | Qwen4 35B-A3B                                       | `qwen4`                       |
 | Jev                                                 | `jev`                         |
-| Kev (0.8B, 4B, 9B, 27B, 27B in FP8)                 | `jev`                         |
+| Kev (0.8B, 4B, 9B, 27B)                             | `jev`                         |
 | Parakh-4B                                           | `jev`                         |
 | d1-3B                                               | `d1`                          |
 | Gemini Decision 1                                   | `d1`                          |
 | CLM-v0.1-8B                                         | `jev`                         |
 | Niti Safety 9B                                      | `jev`                         |
-| Flitai One (1.7B-Turbo, 30B-A3B, in FP8)            | `jev`                         |
+| FlitAi One (1.7B-Turbo, 30B-A3B)                    | `jev`                         |
 | Clef-Flash                                          | `clef`                        |
 | Laya                                                | `laya`                        |
 | GLiNER2.5-Decide                                    | `gliner2.5-decide`            |
