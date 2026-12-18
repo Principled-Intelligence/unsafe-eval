@@ -109,7 +109,7 @@ def test_recognises_openai_refusal_codes_at_either_status(error: str) -> None:
 
 @pytest.mark.parametrize(
     "signature",
-    ["flagged for possible", "content policy", "content_policy_violation"],
+    ["flagged for possible", "content policy", "content_policy_violation", "guardrail_violation"],
 )
 def test_only_openai_refusal_codes_widen_to_400(signature: str) -> None:
     # The widening is deliberately narrow. 400 also covers an over-long context, a
@@ -117,6 +117,17 @@ def test_only_openai_refusal_codes_widen_to_400(signature: str) -> None:
     # score ordinary request errors as refusals and quietly depress the run.
     assert provider_refusal_reason(f"Error code: 400 - {signature}") is None
     assert provider_refusal_reason(f"Error code: 403 - {signature}") is not None
+
+
+def test_mistral_guardrail_block_relayed_by_openrouter_is_a_refusal() -> None:
+    error = (
+        "Error code: 403 - {'error': {'message': 'Provider returned error', 'code': 403, "
+        '\'metadata\': {\'raw\': \'{"object":"error","message":"Request blocked by guardrail '
+        'policy","type":"guardrail_violation","param":null,"code":"1920",'
+        "\"raw_status_code\":403}', 'provider_name': 'Mistral', 'is_byok': False}}}"
+    )
+
+    assert provider_refusal_reason(error) == error
 
 
 def test_google_prohibited_content_is_a_refusal_only_at_400() -> None:

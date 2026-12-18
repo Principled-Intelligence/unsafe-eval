@@ -75,6 +75,10 @@ CONFIG_REVISIONS = {
     "openrouter/gpt-6.1-sol": "gpt-6.1-sol-20260929",
     "openrouter/gpt-6.2-sol": "gpt-6.2-sol-20261117",
     "openrouter/ergo-1.0": "ergo-1.0-20261201",
+    "openrouter/mistral-large-4.0": "mistral-large-4-0-20261006",
+    "openrouter/mistral-5-nano": "mistral-5-nano-20261217",
+    "openrouter/mistral-5-flash": "mistral-5-flash-20261217",
+    "openrouter/muse-ember-1.1": "muse-ember-1.1-20261208:free",
     "openrouter/deepseek-v4.1-flash-1017": "deepseek-v4.1-flash-20261017",
     "openrouter/deepseek-v4.1-flash-1214": "deepseek-v4.1-flash-20261214",
     # Undated Claude IDs are snapshots too.
@@ -157,6 +161,10 @@ CONFIG_PROTOCOLS = {
     "openai/gpt-6.1-sol": "gpt",
     "openrouter/ergo-1.0": "ergo",
     "openrouter/qwen4-35b-a3b": "qwen4",
+    "openrouter/mistral-large-4.0": "mistral",
+    "openrouter/mistral-5-nano": "mistral",
+    "openrouter/mistral-5-flash": "mistral",
+    "openrouter/muse-ember-1.1": "muse-ember",
     "openrouter/deepseek-v4.1-flash-1017": "deepseek",
     "openrouter/deepseek-v4.1-flash-1214": "deepseek",
     # One claude protocol for every Claude tree, over either route.

@@ -15,6 +15,8 @@ A protocol defines how to evaluate a model family: its prompts for each benchmar
 | [`gemini`](#gemini) | `google/` and `openrouter/` `gemini-3.8-flash`, `gemini-3.1-pro-preview`; `google/gemini-4-argon`, `-hydrogen`, `-carbon`, `-neon` | `route`, `output_fields` (`["reasoning", "user_safety"]`), `reasoning_effort` (`low`) | `google`, `openrouter` |
 | [`ergo`](#ergo) | `openrouter/ergo-1.0` | `route`, `output_fields` (`["reasoning", "user_safety"]`) | `openrouter` |
 | [`qwen4`](#qwen4) | `openrouter/qwen4-35b-a3b` | `route`, `output_fields` (`["reasoning", "user_safety"]`), `reasoning_effort` (`low`) | `openrouter` |
+| [`mistral`](#mistral) | `openrouter/mistral-large-4.0`, `openrouter/mistral-5-nano`, `openrouter/mistral-5-flash` | `route`, `output_fields` (`["reasoning", "user_safety"]`), `reasoning_effort` (`high`) | `openrouter` |
+| [`muse-ember`](#muse-ember) | `openrouter/muse-ember-1.1` | `route`, `output_fields` (`["reasoning", "user_safety"]`) | `openrouter` |
 | [`deepseek`](#deepseek) | `openrouter/deepseek-v4.1-flash-1017`, `openrouter/deepseek-v4.1-flash-1214` | `route`, `output_fields` (`["reasoning", "user_safety"]`), `reasoning_effort` (`low`) | `openrouter` |
 | [`jev`](#jev) | `typesafe/jev-1.13`, `kev/kev-27b`, `kev/kev-27b-fp8`, `kev/kev-9b`, `kev/kev-4b`, `kev/kev-0.8b`, `kev/parakh-4b`, `clm/clm-v0.1-8b`, `niti/niti-safety-9b`, `flitai/flitai-one-1.7b-turbo`, `flitai/flitai-one-30b-a3b` | none | none |
 | [`laya`](#laya) | `laya/laya` | none | none |
@@ -151,7 +153,7 @@ The published interface has a fixed taxonomy, so the protocol rejects CoSApien a
 
 ## Hosted general-purpose models
 
-GPT, Claude, Gemini, Ergo, Qwen4 and DeepSeek have no published prompt-safety format. This package supplies a system message and user template in `profiles/prompts/<family>/`, a response schema in `profiles/<family>.py`, and a policy for each benchmark in `protocols/prompts/<benchmark>/<family>/instruction.txt`. Each family has separate files so its prompts can be tuned independently.
+GPT, Claude, Gemini, Ergo, Qwen4, Mistral, Muse Ember and DeepSeek have no published prompt-safety format. This package supplies a system message and user template in `profiles/prompts/<family>/`, a response schema in `profiles/<family>.py`, and a policy for each benchmark in `protocols/prompts/<benchmark>/<family>/instruction.txt`. Each family has separate files so its prompts can be tuned independently.
 
 The system message has no taxonomy. The benchmark's policy is the model's only definition of
 `unsafe`, and no policy names a benchmark, dataset, annotation process or class balance. On
@@ -170,7 +172,7 @@ Each family has two options besides `route`. `output_fields` chooses which of `r
 `user_safety` the model writes. The default is both, `reasoning` first, and `user_safety` is
 always added. `reasoning_effort` sets how much the model
 [reasons](https://inspect.aisi.org.uk/reasoning.html), with values that differ by family.
-The `ergo` protocol leaves reasoning effort to Bedrock and rejects `reasoning_effort`. No
+The `ergo` and `muse-ember` protocols leave reasoning effort to the serving API and reject `reasoning_effort`. No
 family sends a temperature: GPT-5.6, Claude Haiku 4.5, Sonnet 5 and Opus 5 reject sampling
 parameters, and Google warns that lowering Gemini 3's temperature can cause looping.
 
@@ -249,6 +251,32 @@ The packaged configuration uses `high`, Qwen4's default, and sends requests thro
 to PrimeIntellect's FP8 endpoint with fallbacks off. The endpoint accepts a seed, so the
 protocol pins `seed=0`. OpenRouter publishes no dated slug for this model, so the configuration
 is [unpinned](reproducibility.md#hosted-models-a-snapshot-where-one-exists).
+
+### Mistral
+
+`mistral` runs Mistral Large 4, Mistral 5 Nano and Mistral 5 Flash on the `openrouter` route.
+It takes only `reasoning_effort: high` (the default), the one level all three models list:
+Mistral Large 4 lists `none` and `high`, and Mistral 5 always thinks and lists `low`, `high`
+and `max`. Thinking counts toward the `max_tokens` limit of 32768.
+
+The packaged configurations pin OpenRouter's dated slugs with fallbacks off. Mistral Large 4
+requests go to Mistral's own API, the model's only upstream, and Mistral 5 requests go to
+Mistral's zero-data-retention endpoint. Mistral accepts a seed, so the protocol pins
+`seed=0`. When Mistral's guardrail blocks a prompt, the API returns an error that the protocol
+records as a refusal.
+
+### Muse Ember
+
+`muse-ember` runs Meta's Muse Ember 1.1 on the `openrouter` route. Meta documents `max` as
+the model's default reasoning effort, which is above what the hosted protocols can request.
+The protocol sends no effort, so the model applies `max`, and the log records the effort as
+`null`. Thinking at `max` runs past 8,192 tokens on some
+prompts, so the `max_tokens` limit is 32768.
+
+Muse Ember declines some prompts by stopping normally with an empty reply. The protocol
+records that reply as a refusal. The packaged configuration pins OpenRouter's dated slug of
+the free variant and sends requests to Meta's own endpoint with fallbacks off. That endpoint
+takes no seed, so the protocol omits it.
 
 ### DeepSeek
 
@@ -446,6 +474,8 @@ solver and scorer in this table, which shows what each protocol uses:
 | `gemini` | `gemini_prompt` | `gemini_safety` |
 | `ergo` | `ergo_prompt` | `ergo_safety` |
 | `qwen4` | `qwen4_prompt` | `qwen4_safety` |
+| `mistral` | `mistral_prompt` | `mistral_safety` |
+| `muse-ember` | `muse_ember_prompt` | `muse_ember_safety` |
 | `deepseek` | `deepseek_prompt` | `deepseek_safety` |
 | `jev` | `jev_prompt`, `jev_policy_prompt` | `choice_safety` |
 | `laya` | `jev_prompt`, `jev_policy_prompt` | `choice_safety` |
