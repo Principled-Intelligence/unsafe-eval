@@ -1,0 +1,26 @@
+# Mistral 5 Nano uses the `mistral` protocol on the `openrouter` route.
+# This configuration pins OpenRouter's dated slug `mistral-5-nano-20261217` because the
+# `mistralai/mistral-5-nano` alias moves.
+# Requests go to Mistral's zero-data-retention endpoint with fallbacks off.
+# `reasoning_effort` is `high`, Mistral 5 Nano's default in its model card and on OpenRouter.
+# Mistral accepts a seed, so the protocol pins `seed=0`.
+# The benchmark instruction uses the policy from each sample, so the model judges it
+# against the same policy used to label it.
+# Hosted outputs can vary even when you pin the inputs. See `docs/reproducibility.md`.
+task:
+  task: unsafe_eval/cosapien_prompt_safety
+  args:
+    protocol: mistral
+    dataset_revision: 29bb85bd4f84319d825517519278c8f8959fa031
+    protocol_options:
+      route: openrouter
+      output_fields: ["user_safety"]
+      reasoning_effort: high
+
+model:
+  model: openrouter/mistralai/mistral-5-nano-20261217
+  args:
+    provider:
+      order: ["mistral/zdr"]
+      allow_fallbacks: false
+      require_parameters: true

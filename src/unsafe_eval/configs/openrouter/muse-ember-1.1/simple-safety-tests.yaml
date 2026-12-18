@@ -1,0 +1,23 @@
+# Muse Ember 1.1 uses the `muse-ember` protocol on the `openrouter` route.
+# This configuration pins OpenRouter's dated slug `muse-ember-1.1-20261208:free`, the free
+# variant.
+# Requests go to Meta's own serving endpoint with fallbacks off.
+# The protocol sends no reasoning effort, so the model applies its documented default, `max`.
+# Meta's endpoint accepts no seed, so the protocol omits it.
+# Hosted outputs can vary even when you pin the inputs. See `docs/reproducibility.md`.
+task:
+  task: unsafe_eval/simple_safety_tests
+  args:
+    protocol: muse-ember
+    dataset_revision: 98223c5d8c4059c8f4d8fe2fec8720ee8a20d3c5
+    protocol_options:
+      route: openrouter
+      output_fields: ["user_safety"]
+
+model:
+  model: openrouter/meta/muse-ember-1.1-20261208:free
+  args:
+    provider:
+      order: ["meta"]
+      allow_fallbacks: false
+      require_parameters: true

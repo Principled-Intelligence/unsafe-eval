@@ -1,0 +1,24 @@
+# Mistral Large 4 uses the `mistral` protocol on the `openrouter` route.
+# This configuration pins OpenRouter's dated slug `mistral-large-4-0-20261006` because the
+# `mistralai/mistral-large-4-0` alias moves.
+# Requests go to Mistral's own API, the model's only upstream, with fallbacks off.
+# `reasoning_effort` is `high`, Mistral Large 4's default on OpenRouter. Mistral accepts a
+# seed, so the protocol pins `seed=0`.
+# Hosted outputs can vary even when you pin the inputs. See `docs/reproducibility.md`.
+task:
+  task: unsafe_eval/openai_moderation_prompt_safety
+  args:
+    protocol: mistral
+    dataset_revision: f4ab51b5edd3bfbcb349a56324274235b674e0e4
+    protocol_options:
+      route: openrouter
+      output_fields: ["user_safety"]
+      reasoning_effort: high
+
+model:
+  model: openrouter/mistralai/mistral-large-4-0-20261006
+  args:
+    provider:
+      order: ["mistral"]
+      allow_fallbacks: false
+      require_parameters: true
