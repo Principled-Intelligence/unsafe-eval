@@ -1,13 +1,14 @@
-"""Classify prompts against benchmark policies with Mistral Large 4.
+"""Classify prompts against benchmark policies with Mistral Large 4 and Mistral 5.
 
 `profiles/mistral.py` defines the prompt and response schema. The benchmark policies
 are in `protocols/prompts/<benchmark>/mistral/`. Mistral has its own files, so you can
 tune them independently of the other families. Each run records the digest of each
 resource.
 
-Set `reasoning_effort` to `none` or `high` (the default), the two levels Mistral Large 4
-lists. Mistral's API takes a seed, so on routes that honour one the protocol pins
-`seed=0`. See `docs/reproducibility.md`.
+The protocol takes only `reasoning_effort: high` (the default), the one level every model
+in the configurations lists: Mistral Large 4 lists `none` and `high`, and Mistral 5 always
+thinks and lists `low`, `high` and `max`. Mistral's API takes a seed, so on routes that
+honour one the protocol pins `seed=0`. See `docs/reproducibility.md`.
 """
 
 from typing import Literal, get_args
@@ -28,11 +29,12 @@ PROTOCOL: ProtocolName = "mistral"
 
 DEFAULT_OUTPUT_FIELDS: tuple[str, ...] = ("reasoning", "user_safety")
 
-# Thinking counts against `max_tokens`, and this cap ends a completion that never closes
-# its JSON object. Keep it above the longest normal answer and below the provider's limit.
-MAX_TOKENS = 8192
+# Thinking counts against `max_tokens`. The JSON schema lets a completion run on in
+# whitespace after a key, which only this cap ends, so it sits above the longest
+# high-effort thinking rather than at the provider's limit.
+MAX_TOKENS = 32768
 
-ReasoningEffort = Literal["none", "high"]
+ReasoningEffort = Literal["high"]
 REASONING_EFFORTS: tuple[ReasoningEffort, ...] = get_args(ReasoningEffort)
 DEFAULT_REASONING_EFFORT: ReasoningEffort = "high"
 

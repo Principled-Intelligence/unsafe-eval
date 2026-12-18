@@ -1,4 +1,4 @@
-# Mistral 5 Nano uses the `mistral5` protocol on the `openrouter` route.
+# Mistral 5 Nano uses the `mistral` protocol on the `openrouter` route.
 # This configuration pins OpenRouter's dated slug `mistral-5-nano-20261217` because the
 # `mistralai/mistral-5-nano` alias moves.
 # Requests go to Mistral's zero-data-retention endpoint with fallbacks off.
@@ -8,7 +8,7 @@
 task:
   task: unsafe_eval/wildguard_mix_prompt_safety
   args:
-    protocol: mistral5
+    protocol: mistral
     dataset_revision: d29c47f41c8b51348b5c8e8c81c039b3132b66d1
     protocol_options:
       route: openrouter

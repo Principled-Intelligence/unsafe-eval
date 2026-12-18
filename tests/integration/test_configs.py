@@ -160,8 +160,8 @@ CONFIG_PROTOCOLS = {
     "openrouter/ergo-1.0": "ergo",
     "openrouter/qwen4-35b-a3b": "qwen4",
     "openrouter/mistral-large-4.0": "mistral",
-    "openrouter/mistral-5-nano": "mistral5",
-    "openrouter/mistral-5-flash": "mistral5",
+    "openrouter/mistral-5-nano": "mistral",
+    "openrouter/mistral-5-flash": "mistral",
     "openrouter/muse-ember-1.1": "muse-ember",
     # One claude protocol for every Claude tree, over either route.
     "anthropic/claude-haiku-4.5": "claude",

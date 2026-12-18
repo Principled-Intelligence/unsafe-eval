@@ -34,7 +34,6 @@ PROTOCOLS = {
     "ergo": "ergo",
     "qwen4": "qwen4",
     "mistral": "mistral",
-    "mistral5": "mistral5",
     "muse_ember": "muse-ember",
 }
 
@@ -48,7 +47,6 @@ PROFILE_OPTIONS: dict[str, dict[str, object]] = {
     "ergo": {"route": "openrouter"},
     "qwen4": {"route": "openrouter"},
     "mistral": {"route": "openrouter"},
-    "mistral5": {"route": "openrouter"},
     "muse_ember": {"route": "openrouter"},
 }
 
@@ -131,7 +129,6 @@ def _output_for(profile: str, messages: list[ChatMessage]) -> ModelOutput:
         "ergo",
         "qwen4",
         "mistral",
-        "mistral5",
         "muse_ember",
     ):
         # The shared schema lets these profiles use the same mock response.

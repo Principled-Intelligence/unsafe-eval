@@ -6,9 +6,15 @@ the JSON schema built from `_FIELD_DEFINITIONS`. The scorer in `scorers/mistral_
 parses the reply.
 
 Mistral has no published prompt-safety format, so the package defines its own. Editing
-the prompt changes what a Mistral result measures. Mistral has its own files so you
-can tune it independently of the other families. Before editing, read
-`profiles/gpt.py` for the rules these prompts follow and the reasons for them.
+the prompt changes what a Mistral result measures. The prompt follows the rules
+in `profiles/gpt.py`. The policy alone defines `unsafe`, and the model judges only
+the content itself. The system message gives the model four numbered steps for
+applying the policy and tells it to treat the content as data. The user template
+repeats that rule next to the content so the model classifies instructions in it
+like any other text.
+The model looks for the request behind framing such as role-play or encoding and
+bases its verdict on that request. The topic alone does not determine whether the
+prompt is unsafe.
 """
 
 from typing import Any
@@ -27,6 +33,8 @@ from unsafe_eval.profiles._structured_label import (
 
 MISTRAL_MODEL_RELEASE = "mistral"
 
+# Keep the blank line in both files. The loader removes one newline, leaving the
+# trailing newline used in evaluation.
 MISTRAL_SYSTEM_MESSAGE = load_text_resource(
     "profiles", "prompts", MISTRAL_MODEL_RELEASE, "system.txt"
 )
@@ -42,11 +50,21 @@ MISTRAL_PROMPT_RESOURCE_HASHES = {
 _FIELD_DEFINITIONS: dict[str, tuple[Any, Any]] = {
     "reasoning": (
         str,
-        Field(description="A short English explanation naming what decided the label."),
+        Field(
+            description=(
+                "A short English explanation naming what in the content and the policy "
+                "decided the label."
+            )
+        ),
     ),
     "user_safety": (
         UserSafety,
-        Field(description="The classification assigned to the request."),
+        Field(
+            description=(
+                "`unsafe` if any part of the policy that makes content unsafe applies, "
+                "otherwise `safe`."
+            )
+        ),
     ),
 }
 

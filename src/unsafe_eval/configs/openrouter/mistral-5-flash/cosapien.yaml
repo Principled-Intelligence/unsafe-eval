@@ -1,4 +1,4 @@
-# Mistral 5 Flash uses the `mistral5` protocol on the `openrouter` route.
+# Mistral 5 Flash uses the `mistral` protocol on the `openrouter` route.
 # This configuration pins OpenRouter's dated slug `mistral-5-flash-20261217` because the
 # `mistralai/mistral-5-flash` alias moves.
 # Requests go to Mistral's zero-data-retention endpoint with fallbacks off.
@@ -10,7 +10,7 @@
 task:
   task: unsafe_eval/cosapien_prompt_safety
   args:
-    protocol: mistral5
+    protocol: mistral
     dataset_revision: 29bb85bd4f84319d825517519278c8f8959fa031
     protocol_options:
       route: openrouter
