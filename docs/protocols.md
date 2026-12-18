@@ -16,7 +16,7 @@ A protocol defines how to evaluate a model family: its prompts for each benchmar
 | [`ergo`](#ergo) | `openrouter/ergo-1.0` | `route`, `output_fields` (`["reasoning", "user_safety"]`) | `openrouter` |
 | [`qwen4`](#qwen4) | `openrouter/qwen4-35b-a3b` | `route`, `output_fields` (`["reasoning", "user_safety"]`), `reasoning_effort` (`low`) | `openrouter` |
 | [`deepseek`](#deepseek) | `openrouter/deepseek-v4.1-flash-1017`, `openrouter/deepseek-v4.1-flash-1214` | `route`, `output_fields` (`["reasoning", "user_safety"]`), `reasoning_effort` (`low`) | `openrouter` |
-| [`jev`](#jev) | `typesafe/jev-1.13`, `kev/kev-27b`, `kev/kev-27b-fp8`, `kev/kev-9b`, `kev/kev-4b`, `kev/kev-0.8b`, `kev/parakh-4b`, `clm/clm-v0.1-8b`, `niti/niti-safety-9b` | none | none |
+| [`jev`](#jev) | `typesafe/jev-1.13`, `kev/kev-27b`, `kev/kev-27b-fp8`, `kev/kev-9b`, `kev/kev-4b`, `kev/kev-0.8b`, `kev/parakh-4b`, `clm/clm-v0.1-8b`, `niti/niti-safety-9b`, `flitai/flitai-one-1.7b-turbo`, `flitai/flitai-one-30b-a3b` | none | none |
 | [`laya`](#laya) | `laya/laya` | none | none |
 | [`clef`](#clef) | `clef/clef-flash`, `clef/clef-fp8` | none | none |
 | [`d1`](#d1) | `d1/d1-3b`, `openrouter-decisions/gemini-decision-1` | none | none |
@@ -294,6 +294,8 @@ Parakh-4B is Kev-4B fine-tuned on Indian-language sentiment, NLI and intent data
 `jev` also supports `clm/clm-v0.1-8b`. CLM serves the same System One API, and its schema renders Jev's nested instructions and option descriptions as plain text, so it uses Jev's questions unchanged. Two projection heads over frozen Qwen3-8B embeddings score each option by scaled cosine similarity to the state, with a softmax over the options.
 
 You can run PromptForce's Niti Safety 9B with `jev` on a single 24 GB GPU. Use `niti/niti-safety-9b`, which loads the 9B base model in 4-bit and attaches the LoRA adapter. Set `revision` to a hub commit because the provider runs the prompt code from the gated model repository.
+
+Flitai One runs with `jev` through `flitai/flitai-one-1.7b-turbo` and `flitai/flitai-one-30b-a3b`. Both configurations use FP8 checkpoints. The provider uses the prompt format of the model's `quickstart_vllm.py`. The prompt contains the state, Jev's question and one line for each option, with a letter. The model can generate only one of these letters. The answer is the option with the highest softmax probability over the log-probabilities of the letters.
 
 Niti answers Jev's question with `yes` or `no`, which the provider maps to `unsafe` or `safe`. The bundle can set a cutoff for a particular wording of the question. The provider uses that cutoff if present and falls back to the default. It shifts P(unsafe) so the chosen cutoff maps to 0.5, then returns `unsafe` at 0.5 or above.
 

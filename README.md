@@ -237,12 +237,13 @@ change, and the metrics. Each configuration names the protocol it uses. These ar
 | Qwen4 35B-A3B                                       | `qwen4`                       |
 | DeepSeek V4.1 Flash (1017, 1214)                    | `deepseek`                    |
 | Jev                                                 | `jev`                         |
-| Kev (0.8B, 4B, 9B, 27B, 27B in FP8)                 | `jev`                         |
+| Kev (0.8B, 4B, 9B, 27B)                             | `jev`                         |
 | Parakh-4B                                           | `jev`                         |
 | d1-3B                                               | `d1`                          |
 | Gemini Decision 1                                   | `d1`                          |
 | CLM-v0.1-8B                                         | `jev`                         |
 | Niti Safety 9B                                      | `jev`                         |
+| FlitAi One (1.7B-Turbo, 30B-A3B)                    | `jev`                         |
 | Clef-Flash                                          | `clef`                        |
 | Laya                                                | `laya`                        |
 | GLiNER2.5-Decide                                    | `gliner2.5-decide`            |
