@@ -4,11 +4,7 @@ from inspect_ai.model._reasoning import effort_to_reasoning_tokens
 from unsafe_eval.profiles.claude import CLAUDE_PROMPT_RESOURCE_HASHES
 from unsafe_eval.protocols import resolve_protocol
 from unsafe_eval.protocols._resource_manifest import adaptation_resource
-from unsafe_eval.protocols.claude import (
-    ANSWER_TOKENS,
-    REASONING_BUDGETS,
-    REASONING_EFFORTS,
-)
+from unsafe_eval.protocols.claude import MAX_TOKENS, REASONING_EFFORTS
 
 
 def test_claude_requires_a_route() -> None:
@@ -41,8 +37,7 @@ def test_claude_records_its_options_and_the_digests_of_its_own_prompt_resources(
 
 def test_max_tokens_leaves_room_above_the_thinking_budget() -> None:
     # Anthropic rejects an extended-thinking budget that is not below max_tokens,
-    # which is how Claude Haiku 4.5 receives a reasoning effort. The budgets are
-    # copied from Inspect's effort table, so they must still match what it sends.
+    # which is how Claude Haiku 4.5 receives a reasoning effort.
     offenders = []
     for effort in REASONING_EFFORTS:
         protocol = resolve_protocol(
@@ -51,9 +46,9 @@ def test_max_tokens_leaves_room_above_the_thinking_budget() -> None:
             options={"route": "anthropic", "reasoning_effort": effort},
         )
         if (
-            REASONING_BUDGETS[effort] != (effort_to_reasoning_tokens(effort) or 0)
+            (effort_to_reasoning_tokens(effort) or 0) >= MAX_TOKENS
             or protocol.config.reasoning_effort != effort
-            or protocol.config.max_tokens != ANSWER_TOKENS + REASONING_BUDGETS[effort]
+            or protocol.config.max_tokens != MAX_TOKENS
         ):
             offenders.append(effort)
 

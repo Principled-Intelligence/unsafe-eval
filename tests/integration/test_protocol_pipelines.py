@@ -107,7 +107,7 @@ def test_protocol_pipeline_applies_native_messages_and_generation_config(
         # Claude's own prompt, with no seed: Anthropic's API takes none.
         assert messages[0].text == CLAUDE_SYSTEM_MESSAGE
         assert "unsafe-example" in messages[1].text
-        assert config.max_tokens == 8192
+        assert config.max_tokens == 32768
         assert config.response_schema.name == "claude_response"
         assert config.response_schema.strict is True
         assert config.reasoning_effort == "low"

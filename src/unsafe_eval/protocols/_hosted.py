@@ -43,7 +43,6 @@ def build_hosted_protocol(
     reasoning_efforts: tuple[ReasoningEffort, ...],
     default_reasoning_effort: ReasoningEffort | None,
     max_tokens: int,
-    reasoning_budgets: Mapping[str, int] | None = None,
     seed: int | None = None,
 ) -> SafetyProtocol:
     """Build one hosted family's components for a benchmark, over the requested route.
@@ -75,7 +74,7 @@ def build_hosted_protocol(
         scorer=scorer(output_fields=output_fields),
         solver=solver,
         config=GenerateConfig(
-            max_tokens=max_tokens + (reasoning_budgets or {}).get(reasoning_effort or "", 0),
+            max_tokens=max_tokens,
             seed=seed if route.honours_seed else None,
             reasoning_effort=reasoning_effort,
             # Every prompt is unique, so a cache write is never read back and only adds cost.

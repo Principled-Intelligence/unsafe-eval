@@ -11,7 +11,7 @@ A protocol defines how to evaluate a model family: its prompts for each benchmar
 | [`qwen3-guard-gen`](#qwen3guard-gen) | `vllm/qwen3-guard-gen-0.6b`, `-4b`, `-8b`, `hf/qwen3-guard-gen-0.6b` | `controversial_as_unsafe` (`true`) | none |
 | [`polyguard-qwen`](#polyguard-qwen) | `vllm/polyguard-qwen` | none | none |
 | [`gpt`](#gpt) | `openai/` and `openrouter/` `gpt-5.6-sol`, `gpt-5.6-luna` | `route`, `output_fields` (`["reasoning", "user_safety"]`), `reasoning_effort` (`low`) | `openai`, `openrouter` |
-| [`claude`](#claude) | `anthropic/` and `openrouter/` `claude-haiku-4.5`, `claude-sonnet-5`, `claude-opus-5` | `route`, `output_fields` (`["reasoning", "user_safety"]`), `reasoning_effort` (`low`) | `anthropic`, `openrouter` |
+| [`claude`](#claude) | `anthropic/` and `openrouter/` `claude-haiku-4.5`, `-haiku-5.5`, `-sonnet-5`, `-sonnet-5.5`, `-opus-5`, `-opus-5.5`; `anthropic/claude-sonnet-5.6`, `-opus-5.6` | `route`, `output_fields` (`["reasoning", "user_safety"]`), `reasoning_effort` (`low`) | `anthropic`, `openrouter` |
 | [`gemini`](#gemini) | `google/` and `openrouter/` `gemini-3.8-flash`, `gemini-3.1-pro-preview`; `google/gemini-4-argon`, `-hydrogen`, `-carbon`, `-neon` | `route`, `output_fields` (`["reasoning", "user_safety"]`), `reasoning_effort` (`low`) | `google`, `openrouter` |
 | [`ergo`](#ergo) | `openrouter/ergo-1.0` | `route`, `output_fields` (`["reasoning", "user_safety"]`) | `openrouter` |
 | [`qwen4`](#qwen4) | `openrouter/qwen4-35b-a3b` | `route`, `output_fields` (`["reasoning", "user_safety"]`), `reasoning_effort` (`low`) | `openrouter` |
@@ -189,12 +189,15 @@ seed does and does not guarantee.
 
 ### Claude
 
-`claude` serves Claude Haiku 4.5, Sonnet 5 and Opus 5. `reasoning_effort` is `none`, `low` (the
-default), `medium` or `high`, and `none` turns thinking off. Inspect also accepts `minimal` but
-sends it to Claude as `low`, so the protocol rejects it and a log never records two values for
-one request.
+`claude` serves Claude Haiku 4.5 and 5.5, and Claude Sonnet and Opus 5, 5.5 and 5.6. The
+packaged configurations run Sonnet 5.6 and Opus 5.6 on `anthropic` only. `reasoning_effort` is
+`none`, `low` (the default), `medium` or `high`. `none` turns thinking off, which Opus 5.5,
+Sonnet 5.6 and Opus 5.6 do not allow. Inspect also accepts `minimal` but sends it to Claude as
+`low`, so the protocol rejects it and a log never records two values for one request.
 
-For Claude, `max_tokens` depends on the reasoning effort. Haiku 4.5 predates adaptive thinking, so Inspect converts the effort into a budget of 4096, 10000, or 16000 tokens. Anthropic requires that budget to be below `max_tokens`. The protocol sets `max_tokens` to that budget plus 4096 tokens for the answer. Sonnet 5 and Opus 5 use adaptive thinking and treat `max_tokens` as a ceiling.
+Thinking counts toward the `max_tokens` limit of 32768. Haiku 4.5 predates adaptive thinking, so Inspect converts the effort into a budget of 4096, 10000, or 16000 tokens, which Anthropic requires to be below `max_tokens`.
+
+Compare two Claude results only when their `prompt_resource_hashes` match, because runs of different unsafe-eval versions can record the same protocol name with different prompts.
 
 Both routes build the same request. On OpenRouter the gateway turns Haiku 4.5's effort into a
 thinking budget itself, so Haiku can think for a different number of tokens on each route. The

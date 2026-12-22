@@ -231,7 +231,7 @@ change, and the metrics. Each configuration names the protocol it uses. These ar
 | PolyGuard-Qwen                                      | `polyguard-qwen`              |
 | Qwen3Guard-Gen (0.6B, 4B, 8B)                       | `qwen3-guard-gen`             |
 | GPT                                                 | `gpt`                         |
-| Claude (Haiku 4.5, Sonnet 5, Opus 5)                | `claude`                      |
+| Claude (Haiku 4.5, 5.5, Sonnet and Opus 5 to 5.6)  | `claude`                      |
 | Gemini (3.8 Flash, 3.1 Pro preview, 4)              | `gemini`                      |
 | Amazon Ergo 1.0                                     | `ergo`                        |
 | Qwen4 35B-A3B                                       | `qwen4`                       |
