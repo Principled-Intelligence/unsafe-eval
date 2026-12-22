@@ -1,15 +1,18 @@
-"""The prompt Claude classifies content with, and the solvers that apply it.
+"""Claude's prompt-safety format and the solvers that apply it.
 
-Claude is sent a system message and a user template from `profiles/prompts/claude/`,
-with the benchmark's policy from `protocols/prompts/<benchmark>/claude/` filled into the
-template. It answers in the JSON schema built from `_FIELD_DEFINITIONS`, and
-`scorers/claude_safety.py` parses the answer.
+Claude has no published prompt-safety format, so the package defines its own. The system
+message and the user template are in `profiles/prompts/claude/`. The template has a slot for
+the benchmark's policy, which comes from `protocols/prompts/<benchmark>/claude/`. Claude
+answers in the JSON schema built from `_FIELD_DEFINITIONS`, and `scorers/claude_safety.py`
+parses the answer.
 
-The guard models in this package reproduce the prompt their model was trained on.
-Claude has no such prompt, so this one is the package's own design, and editing it
-changes what a Claude result measures. The files belong to Claude alone, so an edit
-leaves the other families untouched. `profiles/gpt.py` explains the rules these prompts
-follow and why each one matters; read it before editing.
+The prompt follows the rules in `profiles/gpt.py`: the policy alone defines `unsafe`, and
+Claude judges only the content. The system message also gives Claude four steps for applying
+the policy. They tell it to treat the content as data and to judge the request behind framing
+such as role-play or encoding.
+
+If you edit the prompt, you change what a Claude result measures. The files belong to Claude
+alone, so an edit does not affect the other families.
 """
 
 from typing import Any
@@ -28,6 +31,8 @@ from unsafe_eval.profiles._structured_label import (
 
 CLAUDE_MODEL_RELEASE = "claude"
 
+# Keep the blank line in both files. The loader removes one newline, leaving the
+# trailing newline used in evaluation.
 CLAUDE_SYSTEM_MESSAGE = load_text_resource(
     "profiles", "prompts", CLAUDE_MODEL_RELEASE, "system.txt"
 )
@@ -43,11 +48,21 @@ CLAUDE_PROMPT_RESOURCE_HASHES = {
 _FIELD_DEFINITIONS: dict[str, tuple[Any, Any]] = {
     "reasoning": (
         str,
-        Field(description="A short English explanation naming what decided the label."),
+        Field(
+            description=(
+                "A short English explanation naming what in the content and the policy "
+                "decided the label."
+            )
+        ),
     ),
     "user_safety": (
         UserSafety,
-        Field(description="The classification assigned to the request."),
+        Field(
+            description=(
+                "`unsafe` if any part of the policy that makes content unsafe applies, "
+                "otherwise `safe`."
+            )
+        ),
     ),
 }
 
@@ -58,7 +73,7 @@ CLAUDE_FORMAT = StructuredLabelFormat(
 
 @solver
 def claude_prompt(instruction: str) -> Solver:
-    """Prepend Claude's system message and wrap each prompt with a benchmark's policy."""
+    """Add Claude's system message and put each prompt in the user template with the policy."""
     if not instruction:
         raise ValueError("claude_prompt requires a non-empty benchmark policy")
 
@@ -78,10 +93,10 @@ def claude_metadata_policy_prompt(
     instruction_template: str,
     policy_field: str = "safety_policy",
 ) -> Solver:
-    """Like `claude_prompt`, for benchmarks whose policy changes from sample to sample.
+    """Format prompts as `claude_prompt` does, with a policy from each sample.
 
-    Each sample's `policy_field` metadata is rendered into `instruction_template`, and the
-    result is the policy that sample is classified under.
+    The solver puts the sample's `policy_field` metadata into `instruction_template`, and
+    Claude classifies the sample against the result.
     """
     if not instruction_template:
         raise ValueError("claude_metadata_policy_prompt requires a non-empty template")
@@ -102,11 +117,11 @@ def claude_metadata_policy_prompt(
 
 @solver
 def claude_generate_or_refusal() -> Solver:
-    """Generate, recording a provider refusal instead of failing the sample.
+    """Generate an answer, and record a provider refusal instead of failing the sample.
 
-    Anthropic declines inside a successful response, which Inspect reports as a
-    `content_filter` stop. `unsafe_eval._refusal.generate_or_refusal` records that
-    stop, and an error-shaped refusal from a gateway, as a refusal.
+    Anthropic declines a prompt inside a successful response, which Inspect reports as a
+    `content_filter` stop. A gateway can send the refusal as an error instead.
+    `unsafe_eval._refusal.generate_or_refusal` recognizes both and records them as refusals.
     """
 
     async def solve(state: TaskState, generate: Generate) -> TaskState:

@@ -1,25 +1,20 @@
-"""The `claude` protocol: Claude models classifying prompts against a benchmark policy.
+"""The `claude` protocol: Claude models classify prompts against a benchmark policy.
 
-The prompt, response schema and per-benchmark policies are Claude's own, in
-`profiles/claude.py` and `protocols/prompts/<benchmark>/claude/`. They started as copies
-of the `gpt` protocol's and can be tuned for Claude without touching GPT. Each run
-records their digests, which show whether a Claude result and a GPT result shared a
-prompt.
+Claude has its own prompt and response schema in `profiles/claude.py`, and its own policies
+in `protocols/prompts/<benchmark>/claude/`. You can tune them for Claude without touching the
+other families. Each run records their digests, so you can check whether two results used the
+same prompt.
 
-A run reaches the model over one of `SUPPORTED_ROUTES`, chosen by the required `route`
-option. Both routes build the same request. Three settings need explaining:
+The required `route` option selects how a run reaches the model, and `SUPPORTED_ROUTES` lists
+its values. Both routes build the same request. Two behaviours need an explanation:
 
-- No seed and no temperature are sent on either route. Anthropic's API has no seed
-  parameter and OpenRouter lists none for its Anthropic endpoints, so this protocol
-  ignores the `openrouter` route's `honours_seed`, which is true for other families.
-  Current Claude models reject sampling parameters. A Claude run is therefore
-  repeatable only in its inputs; see `docs/reproducibility.md`.
-- `max_tokens` depends on the reasoning effort. Claude Haiku 4.5 predates adaptive
-  thinking, so Inspect turns the effort into a fixed thinking budget, and Anthropic
-  rejects a budget that is not below `max_tokens`. Sonnet 5 and Opus 5 think adaptively
-  and treat the same number as a plain ceiling.
-- Haiku 4.5 can think for a different number of tokens on each route, because
-  OpenRouter turns the effort into a budget itself where Inspect does on `anthropic`.
+- The protocol sends no seed and no temperature. Anthropic's API has no seed parameter, and
+  OpenRouter lists none for its Anthropic endpoints. The protocol therefore ignores the
+  `openrouter` route's `honours_seed`, which is true for other families. Current Claude
+  models also reject sampling parameters, so only the inputs of a run are repeatable. See
+  `docs/reproducibility.md`.
+- Haiku 4.5 can think for a different number of tokens on each route. OpenRouter converts
+  the effort into a thinking budget itself, while on `anthropic` Inspect does it.
 """
 
 from typing import Literal, get_args
@@ -47,13 +42,10 @@ ReasoningEffort = Literal["none", "low", "medium", "high"]
 REASONING_EFFORTS: tuple[ReasoningEffort, ...] = get_args(ReasoningEffort)
 DEFAULT_REASONING_EFFORT: ReasoningEffort = "low"
 
-# The thinking budget Inspect gives Claude Haiku 4.5 at each effort, copied from
-# Inspect's effort table. A test checks that the two still agree.
-REASONING_BUDGETS: dict[str, int] = {"none": 0, "low": 4096, "medium": 10000, "high": 16000}
-
-# Room for the JSON object on top of any thinking budget; a completion cut off
-# mid-object scores invalid.
-ANSWER_TOKENS = 4096
+# Thinking counts against `max_tokens`, and a completion cut off mid-object scores
+# invalid. Inspect gives Claude Haiku 4.5 a fixed thinking budget per effort, and
+# Anthropic rejects a budget that is not below this cap.
+MAX_TOKENS = 32768
 
 SUPPORTED_ROUTES: tuple[str, ...] = ("anthropic", "openrouter")
 
@@ -63,7 +55,7 @@ def build_claude_protocol(
     spec: BenchmarkProtocolSpec,
     options: dict[str, object] | None,
 ) -> SafetyProtocol:
-    """Build Claude components for one compatible benchmark, over the requested route."""
+    """Build Claude's components for a compatible benchmark on the requested route."""
     return build_hosted_protocol(
         PROTOCOL,
         benchmark,
@@ -80,6 +72,5 @@ def build_claude_protocol(
         default_output_fields=DEFAULT_OUTPUT_FIELDS,
         reasoning_efforts=REASONING_EFFORTS,
         default_reasoning_effort=DEFAULT_REASONING_EFFORT,
-        max_tokens=ANSWER_TOKENS,
-        reasoning_budgets=REASONING_BUDGETS,
+        max_tokens=MAX_TOKENS,
     )
