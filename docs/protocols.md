@@ -211,6 +211,8 @@ models cannot turn thinking off, so `none` is rejected, and neither model offers
 `max_tokens` is 32768: Gemini counts thinking against it, and a thinking level sets no fixed
 budget.
 
+Compare two Gemini results only when their `prompt_resource_hashes` match, because runs of different unsafe-eval versions can record the same protocol name with different prompts.
+
 OpenRouter forwards a seed to Google, so the protocol pins `seed=0` on `openrouter`. On `google`,
 Inspect turns Gemini's adjustable safety filters off, and the packaged configurations set the
 five thresholds to `none` explicitly, so a change in Inspect's default cannot change a run and the
