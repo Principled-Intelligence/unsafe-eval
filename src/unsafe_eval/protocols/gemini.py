@@ -1,10 +1,9 @@
 """The `gemini` protocol: Gemini models classifying prompts against a benchmark policy.
 
 The prompt, response schema and per-benchmark policies are Gemini's own, in
-`profiles/gemini.py` and `protocols/prompts/<benchmark>/gemini/`. They started as copies
-of the `claude` protocol's and can be tuned for Gemini without touching another family.
-Each run records their digests, which show whether a Gemini result shared a prompt with
-another family's.
+`profiles/gemini.py` and `protocols/prompts/<benchmark>/gemini/`. They can be tuned for
+Gemini without touching another family. Each run records their digests, which show whether
+two results used the same prompt.
 
 A run reaches the model over one of `SUPPORTED_ROUTES`, chosen by the required `route`
 option. The packaged configurations send both routes to Vertex AI: the google ones through
