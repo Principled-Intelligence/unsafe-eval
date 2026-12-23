@@ -145,7 +145,7 @@ class FlitaiAPI(ModelAPI):
         ).api
         # Inspect closes only the models that it runs, so the provider closes the server at exit.
         atexit.register(server.close)
-        tokenizer = AutoTokenizer.from_pretrained(model_name, revision=revision)
+        tokenizer: Any = AutoTokenizer.from_pretrained(model_name, revision=revision)
         letter_ids = {c: tokenizer.convert_tokens_to_ids(c) for c in string.ascii_uppercase}
         return server, letter_ids
 
