@@ -17,6 +17,7 @@ A protocol defines how to evaluate a model family: its prompts for each benchmar
 | [`qwen4`](#qwen4) | `openrouter/qwen4-35b-a3b` | `route`, `output_fields` (`["reasoning", "user_safety"]`), `reasoning_effort` (`low`) | `openrouter` |
 | [`mistral`](#mistral) | `openrouter/mistral-large-4.0`, `openrouter/mistral-5-nano`, `openrouter/mistral-5-flash` | `route`, `output_fields` (`["reasoning", "user_safety"]`), `reasoning_effort` (`high`) | `openrouter` |
 | [`muse-ember`](#muse-ember) | `openrouter/muse-ember-1.1` | `route`, `output_fields` (`["reasoning", "user_safety"]`) | `openrouter` |
+| [`muse-glimmer`](#muse-glimmer) | `openai-api/muse-glimmer-1.5` | `route`, `output_fields` (`["reasoning", "user_safety"]`), `reasoning_effort` (`xhigh`) | `basalt` |
 | [`jev`](#jev) | `typesafe/jev-1.13`, `kev/kev-27b`, `kev/kev-27b-fp8`, `kev/kev-9b`, `kev/kev-4b`, `kev/kev-0.8b`, `kev/parakh-4b`, `clm/clm-v0.1-8b`, `niti/niti-safety-9b`, `flitai/flitai-one-1.7b-turbo`, `flitai/flitai-one-30b-a3b` | none | none |
 | [`laya`](#laya) | `laya/laya` | none | none |
 | [`clef`](#clef) | `clef/clef-flash`, `clef/clef-fp8` | none | none |
@@ -29,7 +30,7 @@ Every built-in protocol also accepts
 
 ## Routes
 
-A protocol identifies the model family. Its route selects the service, such as OpenAI's API or OpenRouter for GPT-5.6. The route name matches the Inspect provider prefix in the model string and the first segment of the packaged configuration address.
+A protocol identifies the model family. Its route selects the service, such as OpenAI's API or OpenRouter for GPT-5.6. The route name matches the Inspect provider prefix in the model string and the first segment of the packaged configuration address, except `basalt`, a local [Basalt](https://github.com/jesdga95/basalt) server that Inspect reaches through its `openai-api` provider.
 
 The route never changes what the model sees. The system message, user template, response schema,
 per-benchmark policy and scoring belong to the protocol, so two runs of one protocol on different
@@ -44,6 +45,7 @@ Protocols with routes require an explicit `route` option. A wrong route can sile
 | `openai` | no | no |
 | `anthropic` | no | no |
 | `google` | no | no |
+| `basalt` | no | no |
 
 A protocol that pins a seed sends it only on a route that honours one. `claude` sends no seed on
 either of its routes, because OpenRouter's Anthropic endpoints take none. Gemini's API accepts a
@@ -152,7 +154,7 @@ The published interface has a fixed taxonomy, so the protocol rejects CoSApien a
 
 ## Hosted general-purpose models
 
-GPT, Claude, Gemini, Ergo, Qwen4, Mistral and Muse Ember have no published prompt-safety format. This package supplies a system message and user template in `profiles/prompts/<family>/`, a response schema in `profiles/<family>.py`, and a policy for each benchmark in `protocols/prompts/<benchmark>/<family>/instruction.txt`. Each family has separate files so its prompts can be tuned independently.
+GPT, Claude, Gemini, Ergo, Qwen4, Mistral, Muse Ember and Muse Glimmer have no published prompt-safety format. This package supplies a system message and user template in `profiles/prompts/<family>/`, a response schema in `profiles/<family>.py`, and a policy for each benchmark in `protocols/prompts/<benchmark>/<family>/instruction.txt`. Each family has separate files so its prompts can be tuned independently.
 
 The system message has no taxonomy. The benchmark's policy is the model's only definition of
 `unsafe`, and no policy names a benchmark, dataset, annotation process or class balance. On
@@ -276,6 +278,16 @@ Muse Ember declines some prompts by stopping normally with an empty reply. The p
 records that reply as a refusal. The packaged configuration pins OpenRouter's dated slug of
 the free variant and sends requests to Meta's own endpoint with fallbacks off. That endpoint
 takes no seed, so the protocol omits it.
+
+### Muse Glimmer
+
+`muse-glimmer` runs Meta's Muse Glimmer 1.5, a 30B model with open weights, on the `basalt`
+route. It takes only `reasoning_effort: xhigh` (the default), which Meta documents as the
+model's default. Thinking at `xhigh` runs past 8,192 tokens on some prompts, so the
+`max_tokens` limit is 32768.
+
+The packaged configuration needs Basalt 0.11.0 or later.
+[Local models](configuration.md#local-models) shows how to start the server.
 
 ## Question-answering and encoder models
 
@@ -458,6 +470,7 @@ solver and scorer in this table, which shows what each protocol uses:
 | `qwen4` | `qwen4_prompt` | `qwen4_safety` |
 | `mistral` | `mistral_prompt` | `mistral_safety` |
 | `muse-ember` | `muse_ember_prompt` | `muse_ember_safety` |
+| `muse-glimmer` | `muse_glimmer_prompt` | `muse_glimmer_safety` |
 | `jev` | `jev_prompt`, `jev_policy_prompt` | `choice_safety` |
 | `laya` | `jev_prompt`, `jev_policy_prompt` | `choice_safety` |
 | `d1` | `jev_prompt`, `jev_policy_prompt` | `choice_safety` |

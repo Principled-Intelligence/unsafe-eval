@@ -38,6 +38,7 @@ PROVIDER_PREFIXES = (
     "openrouter-decisions/",
     "niti/",
     "flitai/",
+    "openai-api/",
 )
 
 # Configurations whose provider publishes no immutable identifier for the model
@@ -115,6 +116,8 @@ CONFIG_REVISIONS = {
     "clm/clm-v0.1-8b": "e939398d4556fcd9400c76fa8c5a513202f42b0a",
     "flitai/flitai-one-1.7b-turbo": "4aab2016475efd8a51aa2927089f834483f82fe3",
     "flitai/flitai-one-30b-a3b": "a04b6f999b26d2deda6abb3261d9901be4d41d6f",
+    # Named in a comment: Inspect's `openai-api/` provider takes no revision.
+    "openai-api/muse-glimmer-1.5": "cc9927ff66a17699b784c3840ca2537e61a841d3",
     "kev/parakh-4b": "f2992d283fd8eac93ea2b15712d23eb8fcc467df",
     "gliner2/gliner2.5-decide": "7ee5da4c2415e32259bcdc0b1a7367c32ce8d6f6",
     "gliner2/gliguard-300m": "0e9b87233990dd3ff657ef7a540ee2b62b07c7d6",
@@ -163,6 +166,7 @@ CONFIG_PROTOCOLS = {
     "openrouter/mistral-5-nano": "mistral",
     "openrouter/mistral-5-flash": "mistral",
     "openrouter/muse-ember-1.1": "muse-ember",
+    "openai-api/muse-glimmer-1.5": "muse-glimmer",
     # One claude protocol for every Claude tree, over either route.
     "anthropic/claude-haiku-4.5": "claude",
     "anthropic/claude-sonnet-5": "claude",
