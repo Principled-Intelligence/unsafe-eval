@@ -22,7 +22,7 @@ from unsafe_eval.protocols._options import (
 from unsafe_eval.protocols._resource_manifest import adaptation_resource
 from unsafe_eval.protocols._types import ProtocolName, SafetyProtocol
 
-ReasoningEffort = Literal["none", "minimal", "low", "medium", "high"]
+ReasoningEffort = Literal["none", "minimal", "low", "medium", "high", "xhigh"]
 
 
 def build_hosted_protocol(

@@ -61,6 +61,7 @@ With any other revision the task leaves the digest out, since it would describe 
 | CLM-v0.1-8B encoder | `Qwen/Qwen3-8B` | `b968826d9c46dd6066d109eabc6255188de91218` |
 | Flitai One 1.7B-Turbo (FP8) | `flitailabs/flitai-one-1.7b-turbo-fp8` | `4aab2016475efd8a51aa2927089f834483f82fe3` |
 | Flitai One 30B-A3B (FP8) | `flitailabs/flitai-one-30b-a3b-fp8` | `a04b6f999b26d2deda6abb3261d9901be4d41d6f` |
+| Muse Glimmer 1.5 (NVFP4) | `jesdga/Muse-Glimmer-1.5-Basalt` | `cc9927ff66a17699b784c3840ca2537e61a841d3` |
 
 How exactly a run can be repeated depends on where the model is served.
 
@@ -73,6 +74,9 @@ because the `gliner2` package's loader accepts a revision but still fetches the 
 `main`, and d1 because its code loads the tokenizer from the model's own path without a revision.
 Niti's repository includes the prompt code and specifies the base model's commit. Pinning the
 repository commit fixes the adapter, the prompt code and the base weights.
+
+The `openai-api/muse-glimmer-1.5` configurations call a Basalt server that you start, so nothing in the
+run checks which file it serves. Serve the file at the commit in the table.
 
 `kev/` requires both a hub commit and `kev_revision`, which pins Kev's server code. The server constructs the model input and loads the adapter onto the base revision named in the checkpoint. The provider fails the run unless `/v1/models` reports exactly the pinned `<repo>@<revision>`. This check is needed because `kev.serve` accepts requests for `kev-latest` regardless of which checkpoint it loaded.
 

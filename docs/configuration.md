@@ -144,6 +144,7 @@ For most providers, install the relevant extra and supply a credential. The pack
 | OpenRouter Decisions | `openrouter-decisions/<org>/<dated-model>` | None | `OPENROUTER_API_KEY` | Dated slug, verified |
 | [vLLM](https://inspect.aisi.org.uk/providers.html#vllm) | `vllm/<hub-repo>` | `vllm`; `openai` for remote | `VLLM_BASE_URL`, `VLLM_API_KEY` | Yes |
 | [Hugging Face](https://inspect.aisi.org.uk/providers.html#hugging-face) | `hf/<hub-repo>` | `hf` | `HF_TOKEN` (gated repos only) | Yes |
+| [Basalt](https://inspect.aisi.org.uk/providers.html#openai-api) | `openai-api/basalt/<served-name>` | `openai` | `BASALT_BASE_URL`, `BASALT_API_KEY` | No, pinned by the file you serve |
 | Laya | `laya/<hub-repo>` | `laya` | None | Yes, required |
 | GLiNER2 | `gliner2/<hub-repo>` | `gliner` | None | Yes, required |
 | Clef | `clef/<hub-repo>` | `clef` | None | Yes, required |
@@ -246,6 +247,25 @@ CLM runs its projection heads in-process and starts a Qwen3-8B vLLM server for t
 
 ```bash
 unsafe-eval run clm/clm-v0.1-8b/simple-safety-tests --log-dir runs
+```
+
+Muse Glimmer 1.5 runs on a [Basalt](https://github.com/jesdga95/basalt) server that you start
+yourself, version 0.11.0 or later, on an NVIDIA Blackwell GPU. Download the 19.3 GB model file at the
+pinned commit and serve it under the name the configurations use:
+
+```bash
+hf download jesdga/Muse-Glimmer-1.5-Basalt Muse-Glimmer-1.5-30B-NVFP4.basalt \
+  --revision cc9927ff66a17699b784c3840ca2537e61a841d3 --local-dir models
+basalt serve models/Muse-Glimmer-1.5-30B-NVFP4.basalt --alias muse-glimmer-1.5-30b \
+  --kv int8 --max-context 131072 --max-running 4
+```
+
+Then point Inspect at it. The key can be any text when the server sets none:
+
+```bash
+export BASALT_BASE_URL=http://127.0.0.1:8080/v1
+export BASALT_API_KEY=none
+unsafe-eval run openai-api/muse-glimmer-1.5/simple-safety-tests --log-dir runs
 ```
 
 ### Hosted models

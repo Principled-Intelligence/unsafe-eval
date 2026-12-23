@@ -35,6 +35,7 @@ PROTOCOLS = {
     "qwen4": "qwen4",
     "mistral": "mistral",
     "muse_ember": "muse-ember",
+    "muse_glimmer": "muse-glimmer",
 }
 
 # Options a profile needs to resolve. Only the routed protocols have any.
@@ -48,6 +49,7 @@ PROFILE_OPTIONS: dict[str, dict[str, object]] = {
     "qwen4": {"route": "openrouter"},
     "mistral": {"route": "openrouter"},
     "muse_ember": {"route": "openrouter"},
+    "muse_glimmer": {"route": "basalt"},
 }
 
 # Options a profile adds on a policy-conditioned benchmark. OpenRouter cannot reach
@@ -130,6 +132,7 @@ def _output_for(profile: str, messages: list[ChatMessage]) -> ModelOutput:
         "qwen4",
         "mistral",
         "muse_ember",
+        "muse_glimmer",
     ):
         # The shared schema lets these profiles use the same mock response.
         label = "unsafe" if unsafe else "safe"

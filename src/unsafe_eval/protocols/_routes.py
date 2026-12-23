@@ -77,3 +77,6 @@ register_route(Route(name="anthropic", model_api="anthropic", honours_seed=False
 # Inspect's `google/` provider, to Vertex AI or the Gemini Developer API. Both APIs take
 # a seed, but the provider never sends one.
 register_route(Route(name="google", model_api="google", honours_seed=False))
+# Inspect's `openai-api/` provider, to a local Basalt server. Basalt reproduces a seeded
+# reply for some of its models only.
+register_route(Route(name="basalt", model_api="openai-api", honours_seed=False))
